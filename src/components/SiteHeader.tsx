@@ -26,7 +26,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["heade
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <Container className="flex h-16 items-center gap-1">
-        <Link href={href("/")} className="mr-auto font-bold whitespace-nowrap text-primary sm:text-lg">
+        <Link href={href("/")} className="mr-auto py-2.5 font-bold whitespace-nowrap text-primary sm:text-lg">
           Digital Georgia
         </Link>
 

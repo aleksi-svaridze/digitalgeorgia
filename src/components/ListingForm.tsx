@@ -40,11 +40,12 @@ export function ListingForm({ listing, t, labels }: Props) {
 
   return (
     <form className="grid gap-12">
+      <ComingSoon id="form-note">{t.soon}</ComingSoon>
       <section>
         <h2 className="text-xl font-bold">{t.what}</h2>
         {/* The type cannot change once a listing exists. */}
         <Tabs defaultValue={listing?.asset_type ?? "website"} className="mt-4 gap-6">
-          <TabsList className="w-full max-w-md group-data-horizontal/tabs:h-12">
+          <TabsList className="w-full max-w-md group-data-horizontal/tabs:h-13">
             <TabsTrigger value="website" disabled={listing?.asset_type === "mobile_app"}>
               <GlobeIcon />
               {t.website}
@@ -116,12 +117,9 @@ export function ListingForm({ listing, t, labels }: Props) {
         </Field>
       </section>
 
-      <div className="grid gap-4">
-        <Button type="button" size="lg" disabled aria-describedby="form-note" className="sm:justify-self-start">
-          {action}
-        </Button>
-        <ComingSoon id="form-note">{t.soon}</ComingSoon>
-      </div>
+      <Button type="button" size="lg" disabled aria-describedby="form-note" className="sm:justify-self-start">
+        {action}
+      </Button>
     </form>
   );
 }

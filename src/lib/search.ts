@@ -4,6 +4,7 @@ import {
   type AssetType,
   type WebsiteCategory,
 } from "./constants";
+import type { Dictionary } from "@/i18n/dictionaries/ka";
 import type { Listing } from "./demo";
 
 export const SORTS = ["newest", "cheapest", "priciest"] as const;
@@ -55,18 +56,33 @@ export function listingsHref(filters: Partial<Filters>) {
   return query ? `/listings?${query}` : "/listings";
 }
 
-export function filterListings(listings: Listing[], filters: Filters) {
-  const query = filters.q.toLowerCase();
+// "e-commerce" and "ecommerce" should find the same listings.
+const normalize = (text: string) => text.toLowerCase().replaceAll("-", "");
+
+/** Everything a listing can be found by, including the type and category names shown on the site. */
+function searchText(listing: Listing, labels: Dictionary["labels"]) {
+  const { asset_type, category, platform } = listing;
+  return normalize(
+    [
+      listing.title,
+      listing.description,
+      ...listing.tech_stack,
+      ...(asset_type === "website" ? [labels.websites] : [labels.app, labels.apps]),
+      // The category's own id is English, so it works in every language.
+      ...(category ? [category, labels.categories[category]] : []),
+      ...(platform ? [labels.platforms[platform]] : []),
+    ].join(" "),
+  );
+}
+
+export function filterListings(listings: Listing[], filters: Filters, labels: Dictionary["labels"]) {
+  const words = normalize(filters.q).split(/\s+/).filter(Boolean);
   const matches = listings.filter(
     (listing) =>
       (!filters.type || listing.asset_type === filters.type) &&
       (!filters.category || listing.category === filters.category) &&
       (!filters.maxPrice || priceInGel(listing) <= filters.maxPrice) &&
-      (!query ||
-        [listing.title, listing.description, ...listing.tech_stack]
-          .join(" ")
-          .toLowerCase()
-          .includes(query)),
+      (words.length === 0 || words.every((word) => searchText(listing, labels).includes(word))),
   );
 
   return matches.sort((a, b) => {

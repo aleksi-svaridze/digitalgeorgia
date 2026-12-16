@@ -43,7 +43,7 @@ export async function SiteFooter() {
             <ul className="mt-2">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link href={href(link.href)} className="inline-block py-1.5 text-sm text-white/75 hover:text-white hover:underline">
+                  <Link href={href(link.href)} className="inline-block py-1.5 text-sm max-lg:block max-lg:py-3 text-white/75 hover:text-white hover:underline">
                     {link.label}
                   </Link>
                 </li>

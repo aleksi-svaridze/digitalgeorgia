@@ -66,8 +66,9 @@ export const ru: Dictionary = {
     categoryFilter: "Категория сайта",
     all: "Все",
     search: "Поиск",
-    searchPlaceholder: "Название, описание или технология",
+    searchPlaceholder: "Название или технология",
     maxPrice: "Цена в лари, не выше",
+    more: "Цена и сортировка",
     sort: "Сортировка",
     apply: "Применить",
     found: "Найдено объявлений:",
@@ -78,6 +79,8 @@ export const ru: Dictionary = {
   },
   listing: {
     contact: "Написать продавцу",
+    openWebsite: "Открыть сайт",
+    demoLinks: "Ссылки в демо-объявлениях не открываются.",
     paymentNote: "Оплата на сайте не производится. Об условиях вы договариваетесь с продавцом напрямую.",
     soldNote: "Этот проект уже продан.",
     type: "Тип",
@@ -154,6 +157,7 @@ export const ru: Dictionary = {
     you: "Вы",
     message: "Сообщение",
     soon: "Чат скоро заработает",
+    empty: "Сообщений пока нет.",
     send: "Отправить",
   },
   admin: {

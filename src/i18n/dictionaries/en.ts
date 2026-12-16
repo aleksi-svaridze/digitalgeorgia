@@ -66,8 +66,9 @@ export const en: Dictionary = {
     categoryFilter: "Website category",
     all: "All",
     search: "Search",
-    searchPlaceholder: "Name, description or technology",
+    searchPlaceholder: "Name or technology",
     maxPrice: "Maximum price in lari",
+    more: "Price and sorting",
     sort: "Sort by",
     apply: "Apply filters",
     found: "Listings found:",
@@ -78,6 +79,8 @@ export const en: Dictionary = {
   },
   listing: {
     contact: "Message the seller",
+    openWebsite: "Open website",
+    demoLinks: "Links in demo listings do not open.",
     paymentNote: "No payment takes place on this site. You agree the terms directly with the seller.",
     soldNote: "This project has already been sold.",
     type: "Type",
@@ -154,6 +157,7 @@ export const en: Dictionary = {
     you: "You",
     message: "Message",
     soon: "Chat will be available soon",
+    empty: "No messages yet.",
     send: "Send",
   },
   admin: {

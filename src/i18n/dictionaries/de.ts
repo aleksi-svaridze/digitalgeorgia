@@ -66,8 +66,9 @@ export const de: Dictionary = {
     categoryFilter: "Website-Kategorie",
     all: "Alle",
     search: "Suche",
-    searchPlaceholder: "Name, Beschreibung oder Technologie",
+    searchPlaceholder: "Name oder Technologie",
     maxPrice: "Höchstpreis in Lari",
+    more: "Preis und Sortierung",
     sort: "Sortierung",
     apply: "Filtern",
     found: "Gefundene Anzeigen:",
@@ -78,6 +79,8 @@ export const de: Dictionary = {
   },
   listing: {
     contact: "Anbieter schreiben",
+    openWebsite: "Website öffnen",
+    demoLinks: "Links in Demo-Anzeigen lassen sich nicht öffnen.",
     paymentNote: "Auf dieser Website wird nichts bezahlt. Die Bedingungen vereinbaren Sie direkt mit dem Anbieter.",
     soldNote: "Dieses Projekt ist bereits verkauft.",
     type: "Typ",
@@ -154,6 +157,7 @@ export const de: Dictionary = {
     you: "Sie",
     message: "Nachricht",
     soon: "Der Chat ist bald verfügbar",
+    empty: "Noch keine Nachrichten.",
     send: "Senden",
   },
   admin: {

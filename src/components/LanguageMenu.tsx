@@ -34,7 +34,7 @@ export function LanguageMenu({ locale, label }: { locale: Locale; label: string 
             key={item}
             lang={item}
             aria-current={item === locale ? "true" : undefined}
-            className="min-h-10 cursor-pointer px-3 text-base"
+            className="min-h-11 cursor-pointer px-3 text-base"
             onClick={() => switchLocale(item)}
           >
             {LOCALE_NAMES[item]}

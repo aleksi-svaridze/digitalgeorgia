@@ -44,7 +44,7 @@ function SectionHeading({ title, href, link }: { title: string; href: string; li
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
-      <Link href={href} className="py-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
+      <Link href={href} className="py-2 text-sm font-medium text-primary max-lg:py-3 underline-offset-4 hover:underline">
         {link}
       </Link>
     </div>
@@ -94,9 +94,16 @@ export default async function HomePage() {
               />
               <Button type="submit" className="h-11">
                 <SearchIcon />
-                {t.home.search}
+                <span className="max-sm:sr-only">{t.home.search}</span>
               </Button>
             </Form>
+            {/* The header shows its Sell button from this width up. */}
+            <Link
+              href={href("/dashboard/listings/new")}
+              className="mt-3 inline-flex min-h-11 items-center font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white sm:hidden"
+            >
+              {t.home.sellTitle}
+            </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -118,16 +125,16 @@ export default async function HomePage() {
 
       <Container className="py-12 lg:py-16">
         <h2 className="text-2xl font-bold sm:text-3xl">{t.home.categories}</h2>
-        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <ul className="mt-6 grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
           {tiles.map(({ label, href: tileHref, Icon, count }) => (
             <li key={tileHref}>
               <Link
                 href={tileHref}
-                className="flex h-full flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-secondary p-4 text-secondary-foreground outline-none transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring"
+                className="grid h-full grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 rounded-xl bg-secondary p-4 max-sm:content-start max-sm:px-3 text-secondary-foreground sm:grid-cols-[auto_1fr_auto] outline-none transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <Icon className="size-5 shrink-0" aria-hidden />
-                <span className="font-semibold">{label}</span>
-                <span className="ml-auto text-sm">{count}</span>
+                <span className="font-semibold max-sm:order-last max-sm:col-span-2">{label}</span>
+                <span className="text-right text-sm">{count}</span>
               </Link>
             </li>
           ))}

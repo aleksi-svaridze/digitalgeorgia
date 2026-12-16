@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListingMetrics } from "@/components/ListingMetrics";
 import { ListingPreview } from "@/components/ListingPreview";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,11 +14,8 @@ export function listingKind({ category, platform }: Listing, { labels }: Diction
 }
 
 export async function ListingCard({ listing }: { listing: Listing }) {
-  const { t, href, formatNumber, formatPrice } = await getI18n();
+  const { t, href, formatPrice } = await getI18n();
   const sold = listing.status === "sold";
-  const audience = listing.platform
-    ? { label: t.labels.downloads, value: listing.downloads }
-    : { label: t.labels.visits, value: listing.monthly_traffic };
 
   return (
     <Card className="group relative gap-0 py-0 transition-shadow hover:shadow-lg has-focus-visible:ring-3 has-focus-visible:ring-ring">
@@ -35,13 +33,9 @@ export async function ListingCard({ listing }: { listing: Listing }) {
             {listing.title}
           </Link>
         </h3>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 pt-5">
-          <p className="text-xl font-bold">{formatPrice(listing.price, listing.currency)}</p>
-          {audience.value !== undefined && (
-            <p className="text-sm text-muted-foreground">
-              {formatNumber(audience.value)} {audience.label}
-            </p>
-          )}
+        <p className="mt-auto pt-4 text-xl font-bold">{formatPrice(listing.price, listing.currency)}</p>
+        <div className="mt-4 border-t pt-4">
+          <ListingMetrics listing={listing} compact />
         </div>
       </CardContent>
     </Card>

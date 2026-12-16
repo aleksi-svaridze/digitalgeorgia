@@ -10,22 +10,25 @@ import { getDemo } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  conversationId: string;
+  /** Not set for a chat that has not started; "listingId" says what it will be about. */
+  conversationId?: string;
+  listingId?: string;
   /** Phones show one pane at a time: the list on /messages, the chat on /messages/[id]. */
   mobilePane: "list" | "chat";
 };
 
-export async function ChatView({ conversationId, mobilePane }: Props) {
+export async function ChatView({ conversationId, listingId, mobilePane }: Props) {
   const { locale, t, href, formatPrice } = await getI18n();
   const { conversations, publicListings } = getDemo(locale);
-  const conversation = conversations.find(({ id }) => id === conversationId);
+  const existing = conversations.find(({ id }) => id === conversationId);
+  const listing = publicListings.find(({ id }) => id === (existing?.listing_id ?? listingId));
+  const conversation = existing ?? (listing && { id: "new", with_name: listing.seller_name, messages: [] });
   if (!conversation) notFound();
-  const listing = publicListings.find(({ id }) => id === conversation.listing_id);
 
   return (
     <Container className="py-8">
       <h1 className="text-3xl font-bold">{t.chat.title}</h1>
-      <div className="mt-6 grid overflow-hidden rounded-xl border md:min-h-[560px] md:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border md:min-h-[560px] md:grid-cols-[300px_minmax(0,1fr)]">
         <nav aria-label={t.chat.conversations} className={cn("md:block md:border-r", mobilePane === "chat" && "hidden")}>
           <ul className="divide-y">
             {conversations.map((item) => {
@@ -65,13 +68,16 @@ export async function ChatView({ conversationId, mobilePane }: Props) {
             <div className="min-w-0">
               <h2 className="font-semibold">{conversation.with_name}</h2>
               {listing && (
-                <Link href={href(`/listings/${listing.id}`)} className="block truncate text-sm text-primary underline-offset-4 hover:underline">
+                <Link href={href(`/listings/${listing.id}`)} className="block truncate text-sm text-primary max-lg:-my-3 max-lg:py-3 underline-offset-4 hover:underline">
                   {listing.title}, {formatPrice(listing.price, listing.currency)}
                 </Link>
               )}
             </div>
           </div>
-          <ol className="flex flex-1 flex-col justify-end gap-3 p-4">
+          {conversation.messages.length === 0 && (
+            <p className="m-auto p-4 text-muted-foreground">{t.chat.empty}</p>
+          )}
+          <ol className="flex flex-1 flex-col empty:hidden justify-end gap-3 p-4">
             {conversation.messages.map(({ sender, body, time }, index) => (
               <li key={index} className={cn("max-w-[80%]", sender === "me" ? "self-end text-right" : "self-start")}>
                 <p className={cn("inline-block rounded-2xl px-4 py-2.5 text-left leading-relaxed", sender === "me" ? "bg-brand text-white" : "bg-muted")}>

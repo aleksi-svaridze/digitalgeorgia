@@ -1,10 +1,11 @@
-import { BadgeCheckIcon, MessageCircleIcon } from "lucide-react";
+import { ExternalLinkIcon, MessageCircleIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/Container";
 import { listingKind } from "@/components/ListingCard";
 import { ListingGrid } from "@/components/ListingGrid";
+import { ListingMetrics } from "@/components/ListingMetrics";
 import { ListingPreview } from "@/components/ListingPreview";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -15,10 +16,10 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getI18n, pageMetadata } from "@/i18n/server";
-import { getDemo, publicListingIds } from "@/lib/demo";
+import { getDemo, IS_DEMO, publicListingIds } from "@/lib/demo";
 import { listingsHref } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -39,29 +40,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/listings/[
 
 export default async function ListingPage({ params }: PageProps<"/[lang]/listings/[id]">) {
   const { id } = await params;
-  const { locale, t, href, formatNumber, formatPrice, formatDate } = await getI18n();
-  const { publicListings } = getDemo(locale);
+  const { locale, t, href, formatPrice, formatDate } = await getI18n();
+  const { publicListings, conversations } = getDemo(locale);
   const listing = publicListings.find((item) => item.id === id);
   if (!listing) notFound();
 
   const sold = listing.status === "sold";
-  const metrics = [
-    {
-      label: t.labels.revenue,
-      value: listing.monthly_revenue && formatPrice(listing.monthly_revenue, listing.currency),
-      verified: listing.monthly_revenue_verified,
-    },
-    {
-      label: t.labels.visits,
-      value: listing.monthly_traffic && formatNumber(listing.monthly_traffic),
-      verified: listing.monthly_traffic_verified,
-    },
-    {
-      label: t.labels.downloads,
-      value: listing.downloads && formatNumber(listing.downloads),
-      verified: listing.downloads_verified,
-    },
-  ].filter(({ value }) => value);
+  const conversation = conversations.find(({ listing_id }) => listing_id === id);
+  const chatHref = href(conversation ? `/messages/${conversation.id}` : `/messages/new/${id}`);
+  const links = [
+    { label: t.listing.openWebsite, url: listing.live_url },
+    { label: "App Store", url: listing.app_store_url },
+    { label: "Google Play", url: listing.play_store_url },
+  ].filter(({ url }) => url);
 
   const facts = [
     { label: t.listing.type, value: listingKind(listing, t) },
@@ -109,10 +100,29 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
                 <p className="mt-4 text-muted-foreground">{t.listing.soldNote}</p>
               ) : (
                 <>
-                  <Link href={href("/messages")} className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full px-3")}>
+                  <Link href={chatHref} className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full px-3")}>
                     <MessageCircleIcon />
                     {t.listing.contact}
                   </Link>
+                  <div className="mt-3 grid gap-2">
+                    {links.map(({ label, url }) =>
+                      // Demo addresses are made up, so there is nothing to open.
+                      IS_DEMO ? (
+                        <Button key={label} variant="outline" size="lg" disabled aria-describedby="demo-links">
+                          {label}
+                          <ExternalLinkIcon />
+                        </Button>
+                      ) : (
+                        <a key={label} href={url} target="_blank" rel="noopener noreferrer nofollow" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                          {label}
+                          <ExternalLinkIcon />
+                        </a>
+                      ),
+                    )}
+                  </div>
+                  {IS_DEMO && (
+                    <p id="demo-links" className="mt-2 text-sm text-muted-foreground">{t.listing.demoLinks}</p>
+                  )}
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                     {t.listing.paymentNote}
                   </p>
@@ -131,18 +141,7 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
         </aside>
 
         <div className="lg:col-start-1">
-          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
-            {metrics.map(({ label, value, verified }) => (
-              <div key={label}>
-                <dt className="text-sm text-muted-foreground first-letter:uppercase">{label}</dt>
-                <dd className="mt-1 text-2xl font-bold">{value}</dd>
-                <dd className={cn("mt-1 flex items-center gap-1 text-sm", verified ? "font-medium text-primary" : "text-muted-foreground")}>
-                  {verified && <BadgeCheckIcon className="size-4" aria-hidden />}
-                  {verified ? t.listing.verified : t.listing.unverified}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <ListingMetrics listing={listing} />
 
           <h2 className="mt-10 text-xl font-bold">{t.listing.description}</h2>
           <p className="mt-3 max-w-prose text-base leading-relaxed whitespace-pre-line">{listing.description}</p>

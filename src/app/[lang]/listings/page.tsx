@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Results({ searchParams }: Pick<PageProps<"/[lang]/listings">, "searchParams">) {
   const { locale, t, href } = await getI18n();
   const filters = parseFilters(await searchParams);
-  const listings = filterListings(getDemo(locale).publicListings, filters);
+  const listings = filterListings(getDemo(locale).publicListings, filters, t.labels);
 
   return (
     <>
