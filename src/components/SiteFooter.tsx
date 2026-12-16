@@ -1,48 +1,50 @@
 import Link from "next/link";
 import { Container } from "@/components/Container";
+import { getI18n } from "@/i18n/server";
 
-const groups = [
-  {
-    title: "იყიდეთ",
-    links: [
-      { href: "/listings?type=website", label: "ვებსაიტები" },
-      { href: "/listings?type=mobile_app", label: "მობილური აპლიკაციები" },
-    ],
-  },
-  {
-    title: "გაყიდეთ",
-    links: [
-      { href: "/dashboard/listings/new", label: "განცხადების დამატება" },
-      { href: "/dashboard", label: "ჩემი განცხადებები" },
-    ],
-  },
-  {
-    title: "ანგარიში",
-    links: [
-      { href: "/login", label: "შესვლა" },
-      { href: "/register", label: "რეგისტრაცია" },
-    ],
-  },
-];
+export async function SiteFooter() {
+  const { t, href } = await getI18n();
+  const groups = [
+    {
+      title: t.footer.buy,
+      links: [
+        { href: "/listings?type=website", label: t.labels.websites },
+        { href: "/listings?type=mobile_app", label: t.labels.apps },
+      ],
+    },
+    {
+      title: t.footer.sell,
+      links: [
+        { href: "/dashboard/listings/new", label: t.header.addLong },
+        { href: "/dashboard", label: t.dashboard.myListings },
+      ],
+    },
+    {
+      title: t.footer.account,
+      links: [
+        { href: "/login", label: t.header.login },
+        { href: "/register", label: t.auth.register },
+      ],
+    },
+  ];
 
-export function SiteFooter() {
   return (
-    <footer className="bg-[#2a0c17] text-white">
+    <footer className="bg-[#2a0c17] dark:border-t text-white">
       <Container className="grid gap-10 py-12 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="sm:col-span-3 lg:col-span-1">
           <p className="text-lg font-bold">Digital Georgia</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/75">
-            საქართველოში შექმნილი ვებსაიტებისა და აპლიკაციების მარკეტპლეისი.
+            {t.footer.about}
           </p>
         </div>
         {groups.map(({ title, links }) => (
           <div key={title}>
             <p className="font-semibold">{title}</p>
             <ul className="mt-2">
-              {links.map(({ href, label }) => (
-                <li key={href}>
-                  <Link href={href} className="inline-block py-1.5 text-sm text-white/75 hover:text-white hover:underline">
-                    {label}
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link href={href(link.href)} className="inline-block py-1.5 text-sm text-white/75 hover:text-white hover:underline">
+                    {link.label}
                   </Link>
                 </li>
               ))}

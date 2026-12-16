@@ -4,69 +4,76 @@ import { MenuIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Container } from "@/components/Container";
+import { LanguageMenu } from "@/components/LanguageMenu";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { localePath, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/ka";
 import { cn } from "@/lib/utils";
 
-const links = [
-  { href: "/listings", label: "კატალოგი" },
-  { href: "/messages", label: "შეტყობინებები" },
-  { href: "/dashboard", label: "კაბინეტი" },
-];
-
-export function SiteHeader() {
+export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["header"] }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const href = (path: string) => localePath(locale, path);
+
+  const links = [
+    { href: href("/listings"), label: t.catalogue },
+    { href: href("/messages"), label: t.messages },
+    { href: href("/dashboard"), label: t.dashboard },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <Container className="flex h-16 items-center gap-2">
-        <Link href="/" className="mr-auto text-lg font-bold text-primary">
+      <Container className="flex h-16 items-center gap-1">
+        <Link href={href("/")} className="mr-auto font-bold whitespace-nowrap text-primary sm:text-lg">
           Digital Georgia
         </Link>
 
-        <nav className="hidden items-center md:flex">
-          {links.map(({ href, label }) => (
-            <Link key={href} href={href} className={buttonVariants({ variant: "ghost" })}>
-              {label}
+        <nav className="hidden items-center lg:flex">
+          {links.map((link) => (
+            <Link key={link.href} href={link.href} className={buttonVariants({ variant: "ghost" })}>
+              {link.label}
             </Link>
           ))}
         </nav>
-        <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), "hidden md:inline-flex")}>
-          შესვლა
+        <LanguageMenu locale={locale} label={t.language} />
+        <ThemeToggle label={t.theme} />
+        <Link href={href("/login")} className={cn(buttonVariants({ variant: "outline" }), "ml-1 hidden lg:inline-flex")}>
+          {t.login}
         </Link>
-        <Link href="/dashboard/listings/new" className={cn(buttonVariants(), "hidden sm:inline-flex")}>
+        <Link href={href("/dashboard/listings/new")} className={cn(buttonVariants(), "ml-1 hidden sm:inline-flex")}>
           <PlusIcon />
-          განცხადება
+          {t.add}
         </Link>
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
-            render={<Button variant="outline" size="icon" className="md:hidden" aria-label="მენიუ" />}
+            render={<Button variant="outline" size="icon" className="ml-1 lg:hidden" aria-label={t.menu} />}
           >
             <MenuIcon />
           </SheetTrigger>
-          <SheetContent>
+          <SheetContent closeLabel={t.close}>
             <SheetHeader>
-              <SheetTitle>მენიუ</SheetTitle>
+              <SheetTitle>{t.menu}</SheetTitle>
             </SheetHeader>
             <nav className="flex flex-col gap-1 px-4">
-              {links.map(({ href, label }) => (
+              {links.map((link) => (
                 <Link
-                  key={href}
-                  href={href}
+                  key={link.href}
+                  href={link.href}
                   onClick={close}
                   className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "justify-start px-3")}
                 >
-                  {label}
+                  {link.label}
                 </Link>
               ))}
-              <Link href="/login" onClick={close} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4")}>
-                შესვლა
+              <Link href={href("/login")} onClick={close} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4")}>
+                {t.login}
               </Link>
-              <Link href="/dashboard/listings/new" onClick={close} className={cn(buttonVariants({ size: "lg" }), "mt-2")}>
+              <Link href={href("/dashboard/listings/new")} onClick={close} className={cn(buttonVariants({ size: "lg" }), "mt-2 px-3")}>
                 <PlusIcon />
-                განცხადების დამატება
+                {t.addLong}
               </Link>
             </nav>
           </SheetContent>

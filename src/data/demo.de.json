@@ -1,0 +1,87 @@
+{
+  "listings": {
+    "vazi": {
+      "title": "Vazi: Onlineshop für Wein",
+      "description": "Laufender Shop für Weine kleiner Weingüter mit Warenkorb, Kartenzahlung, Bestellverwaltung und Lagerbestand.\n\nDer Käufer erhält Quellcode, Domain, Produktdatenbank und zwei Wochen Hilfe bei der Übergabe."
+    },
+    "bilikebi": {
+      "title": "Biliki: Wanderwege",
+      "description": "Wander-App mit Offline-Karten, Schwierigkeitsgrad und Länge der Wege. Gelaufene Routen lassen sich speichern.\n\nIm Preis enthalten sind der Code für beide Plattformen, die Übertragung auf Ihre Store-Konten und die Designdateien."
+    },
+    "javshani": {
+      "title": "Javshani: System für Terminbuchungen",
+      "description": "Abo-System für Salons und Praxen: Kalender, Dienstpläne und SMS-Erinnerungen.\n\nMit aktiven Abonnenten und Verwaltungsbereich."
+    },
+    "gza": {
+      "title": "Gza: Reiseblog",
+      "description": "Blog über die Regionen Georgiens mit 140 Artikeln und stabilen Besucherzahlen aus der Suche. Einnahmen durch Werbung und Partnerlinks.\n\nAlle Texte, Fotos und die Seite im sozialen Netzwerk werden übergeben.",
+      "hosting": "Georgisches Hosting"
+    },
+    "sitqva": {
+      "title": "Sitqva: georgisches Wortspiel",
+      "description": "Tägliches Spiel, bei dem georgische Wörter erraten werden. Mit Statistik, Teilen mit Freunden und einer werbefreien Bezahlversion."
+    },
+    "ostati": {
+      "title": "Ostati: Handwerker finden",
+      "description": "Dienst, um Elektriker, Klempner oder Tischler im eigenen Stadtteil zu finden. Mit Bewertungen und Anfragen."
+    },
+    "aisi": {
+      "title": "Aisi: Website für ein Bauunternehmen",
+      "description": "Fertige Unternehmenswebsite für eine Baufirma: Projektgalerie, Wohnungsauswahl nach Etage und Kontaktformular. In drei Sprachen."
+    },
+    "ulufa": {
+      "title": "Ulufa: georgische Rezepte",
+      "description": "Rezept-App mit Schritt-für-Schritt-Anleitung, Einkaufsliste und Umrechnung der Portionen. 320 Rezepte mit Fotos."
+    },
+    "kadri": {
+      "title": "Kadri: Portfolio für Fotografen",
+      "description": "Schlichtes Portfolio für Fotografen und Studios. Galerien werden im Verwaltungsbereich angelegt, Bilder automatisch komprimiert."
+    },
+    "barati": {
+      "title": "Barati: Kundenkarten auf dem Handy",
+      "description": "App, die Kundenkarten an einem Ort sammelt. Karten werden mit der Kamera gescannt und öffnen sich auch ohne Internet."
+    },
+    "kitxvari": {
+      "title": "Kitchwari: Plattform für Online-Tests",
+      "description": "Plattform für Lehrkräfte: Tests erstellen, Ergebnisse ansehen und automatisch bewerten. Rund 60 fertige Tests inklusive."
+    },
+    "tixa": {
+      "title": "Ticha: Shop für handgemachte Keramik",
+      "description": "Onlineshop für Keramik mit internationalem Versand, auf Englisch und Georgisch, mit Geschenkverpackung und Bestellstatus."
+    },
+    "angarishi": {
+      "title": "Angarischi: Rechnungsdienst",
+      "description": "Rechnungen erstellen und versenden für Selbstständige. PDF-Export, wiederkehrende Rechnungen und Zahlungsübersicht."
+    },
+    "bagi": {
+      "title": "Baghi: Gartenblog",
+      "description": "Artikel zur Pflanzenpflege mit Saisonkalender und Abonnentenliste.",
+      "rejection_reason": "Geben Sie in der Beschreibung an, was der Käufer erhält, und fügen Sie Screenshots der Website hinzu."
+    }
+  },
+  "people": {
+    "ნინო (დემო)": "Nino (Demo)",
+    "გიორგი (დემო)": "Giorgi (Demo)",
+    "მარიამი (დემო)": "Mariam (Demo)",
+    "თქვენ (დემო)": "Sie (Demo)"
+  },
+  "times": {
+    "გუშინ": "gestern",
+    "ორშ": "Mo"
+  },
+  "messages": {
+    "c1": [
+      "Guten Tag! Ist die Domain im Preis enthalten?",
+      "Guten Tag, ja. Sie erhalten die Domain, den Code und die vollständige Produktdatenbank.",
+      "Kann ich die Besucherstatistik sehen?",
+      "Natürlich, ich gebe Ihnen noch heute Zugang zur Statistik."
+    ],
+    "c2": [
+      "Wird die App in beiden Stores auf mein Konto übertragen?",
+      "Ja, die Übertragung ist im App Store und bei Google Play möglich."
+    ],
+    "c3": [
+      "Danke für Ihr Interesse. Wann passt Ihnen eine Vorführung?"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { LISTING_STATUS_LABELS, type ListingStatus } from "@/lib/constants";
+import { getI18n } from "@/i18n/server";
+import type { ListingStatus } from "@/lib/constants";
 
 const variants = {
   pending: "outline",
@@ -8,10 +9,12 @@ const variants = {
   sold: "default",
 } as const;
 
-export function StatusBadge({ status }: { status: ListingStatus }) {
+export async function StatusBadge({ status }: { status: ListingStatus }) {
+  const { t } = await getI18n();
+
   return (
     <Badge variant={variants[status]} className="h-7 px-3">
-      {LISTING_STATUS_LABELS[status]}
+      {t.labels.statuses[status]}
     </Badge>
   );
 }

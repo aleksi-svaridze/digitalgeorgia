@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-latin), var(--font-georgian), sans-serif;
+  --font-heading: var(--font-latin), var(--font-georgian), sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -22,6 +22,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-brand: var(--brand);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -48,6 +49,9 @@
 }
 
 :root {
+  color-scheme: light;
+  /* Large brand areas; always carries white text. */
+  --brand: #7c1d3b;
   --background: oklch(1 0 0);
   --foreground: #24131a;
   --card: oklch(1 0 0);
@@ -83,24 +87,26 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  color-scheme: dark;
+  --brand: #641830;
+  --background: #170d12;
+  --foreground: #f6ecef;
+  --card: #23151b;
+  --card-foreground: #f6ecef;
+  --popover: #2a1a21;
+  --popover-foreground: #f6ecef;
+  --primary: #f0a0b8;
+  --primary-foreground: #3a0c1c;
+  --secondary: #3a1c28;
+  --secondary-foreground: #fbdbe4;
+  --muted: #21141a;
+  --muted-foreground: #c3adb5;
+  --accent: #3a1c28;
+  --accent-foreground: #fbdbe4;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: #402b34;
+  --input: #5a3f4a;
+  --ring: #c9708c;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

@@ -229,11 +229,12 @@ const apps: Partial<Record<PreviewLayout, Drawing>> = {
 
 type Props = {
   listing: Pick<Listing, "title" | "preview">;
+  label: string;
   className?: string;
 };
 
 /** A drawn screenshot for demo listings, which have no uploaded images. */
-export function ListingPreview({ listing, className }: Props) {
+export function ListingPreview({ listing, label, className }: Props) {
   const { layout, ...colors } = listing.preview;
   const website = websites[layout];
   const name = listing.title.split(":")[0];
@@ -243,8 +244,8 @@ export function ListingPreview({ listing, className }: Props) {
       viewBox="0 0 320 200"
       preserveAspectRatio="xMidYMid slice"
       role="img"
-      aria-label={`${name}, პროექტის ესკიზი`}
-      className={cn("block aspect-8/5 w-full", className)}
+      aria-label={`${name}, ${label}`}
+      className={cn("block aspect-8/5 w-full dark:brightness-90", className)}
     >
       <rect width="320" height="200" fill={colors.background} />
       {website ? (

@@ -6,12 +6,8 @@ import {
 } from "./constants";
 import type { Listing } from "./demo";
 
-export const SORTS = {
-  newest: "ჯერ ახალი",
-  cheapest: "ჯერ იაფი",
-  priciest: "ჯერ ძვირი",
-} as const;
-export type Sort = keyof typeof SORTS;
+export const SORTS = ["newest", "cheapest", "priciest"] as const;
+export type Sort = (typeof SORTS)[number];
 
 export type Filters = {
   q: string;
@@ -36,7 +32,6 @@ export function parseFilters(params: RawParams): Filters {
   };
   const category = WEBSITE_CATEGORIES.find((item) => item === get("category"));
   const maxPrice = Number(get("maxPrice"));
-  const sort = get("sort");
 
   return {
     q: get("q"),
@@ -44,11 +39,11 @@ export function parseFilters(params: RawParams): Filters {
     type: category ? "website" : ASSET_TYPES.find((item) => item === get("type")),
     category,
     maxPrice: maxPrice > 0 && Number.isFinite(maxPrice) ? maxPrice : undefined,
-    sort: Object.hasOwn(SORTS, sort) ? (sort as Sort) : "newest",
+    sort: SORTS.find((item) => item === get("sort")) ?? "newest",
   };
 }
 
-/** Builds a catalogue link, leaving out empty and default values. */
+/** Builds a catalogue path without the language, leaving out empty and default values. */
 export function listingsHref(filters: Partial<Filters>) {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);

@@ -1,4 +1,8 @@
+import de from "@/data/demo.de.json";
+import en from "@/data/demo.en.json";
 import demo from "@/data/demo.json";
+import ru from "@/data/demo.ru.json";
+import type { Locale } from "@/i18n/config";
 import type {
   AppPlatform,
   AssetType,
@@ -55,17 +59,48 @@ export type Conversation = {
   messages: { sender: "me" | "them"; body: string; time: string }[];
 };
 
-export const demoListings = demo.listings as Listing[];
-export const demoConversations = demo.conversations as Conversation[];
+const listings = demo.listings as Listing[];
+const conversations = demo.conversations as Conversation[];
 
-/** Listings visitors may see; mirrors the public RLS policy. */
-export const publicListings = demoListings.filter(
-  ({ status }) => status === "approved" || status === "sold",
-);
+type Translation = {
+  listings: Record<string, Partial<Listing>>;
+  people: Record<string, string>;
+  times: Record<string, string>;
+  messages: Record<string, string[]>;
+};
 
-export const myListings = demoListings.filter(
-  ({ seller_name }) => seller_name === "თქვენ (დემო)",
-);
+// demo.json is in Georgian; these files replace its texts for the other languages.
+const translations: Record<Exclude<Locale, "ka">, Translation> = { en, de, ru };
 
-export const findListing = (id: string) =>
-  demoListings.find((listing) => listing.id === id);
+// Same condition as the public RLS policy.
+const isPublic = ({ status }: Listing) => status === "approved" || status === "sold";
+const isMine = ({ seller_name }: Listing) => seller_name === "თქვენ (დემო)";
+
+export const publicListingIds = listings.filter(isPublic).map(({ id }) => id);
+export const myListingIds = listings.filter(isMine).map(({ id }) => id);
+export const conversationIds = conversations.map(({ id }) => id);
+
+export function getDemo(locale: Locale) {
+  const translation = locale === "ka" ? undefined : translations[locale];
+  const person = (name: string) => translation?.people[name] ?? name;
+  const localize = (listing: Listing): Listing => ({
+    ...listing,
+    seller_name: person(listing.seller_name),
+    ...translation?.listings[listing.id],
+  });
+
+  return {
+    publicListings: listings.filter(isPublic).map(localize),
+    myListings: listings.filter(isMine).map(localize),
+    pendingListings: listings.filter(({ status }) => status === "pending").map(localize),
+    conversations: conversations.map((conversation) => ({
+      ...conversation,
+      with_name: person(conversation.with_name),
+      messages: conversation.messages.map((message, index) => ({
+        ...message,
+        time: translation?.times[message.time] ?? message.time,
+        body: translation?.messages[conversation.id][index] ?? message.body,
+      })),
+    })),
+  };
+}
