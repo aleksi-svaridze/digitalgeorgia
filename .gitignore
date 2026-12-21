@@ -43,3 +43,9 @@ next-env.d.ts
 
 # supabase cli
 /supabase/.temp/
+
+# local tool state
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/live/
+.impeccable/critique/
