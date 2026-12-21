@@ -2,7 +2,8 @@
 
 import { MenuIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, use, useState } from "react";
+import { signOut } from "@/app/[lang]/auth/actions";
 import { Container } from "@/components/Container";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -12,7 +13,9 @@ import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
 import { cn } from "@/lib/utils";
 
-export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["header"] }) {
+type Props = { locale: Locale; t: Dictionary["header"]; signedIn: Promise<boolean> };
+
+export function SiteHeader({ locale, t, signedIn }: Props) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const href = (path: string) => localePath(locale, path);
@@ -39,9 +42,14 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["heade
         </nav>
         <LanguageMenu locale={locale} label={t.language} />
         <ThemeToggle label={t.theme} />
-        <Link href={href("/login")} className={cn(buttonVariants({ variant: "outline" }), "ml-1 hidden lg:inline-flex")}>
-          {t.login}
-        </Link>
+        <Suspense>
+          <Account
+            locale={locale}
+            t={t}
+            signedIn={signedIn}
+            className={cn(buttonVariants({ variant: "outline" }), "ml-1 hidden lg:inline-flex")}
+          />
+        </Suspense>
         <Link href={href("/dashboard/listings/new")} className={cn(buttonVariants(), "ml-1 hidden sm:inline-flex")}>
           <PlusIcon />
           {t.add}
@@ -68,9 +76,15 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["heade
                   {link.label}
                 </Link>
               ))}
-              <Link href={href("/login")} onClick={close} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4")}>
-                {t.login}
-              </Link>
+              <Suspense>
+                <Account
+                  locale={locale}
+                  t={t}
+                  signedIn={signedIn}
+                  onClick={close}
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4")}
+                />
+              </Suspense>
               <Link href={href("/dashboard/listings/new")} onClick={close} className={cn(buttonVariants({ size: "lg" }), "mt-2 px-3")}>
                 <PlusIcon />
                 {t.addLong}
@@ -80,5 +94,26 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary["heade
         </Sheet>
       </Container>
     </header>
+  );
+}
+
+type AccountProps = Props & { className: string; onClick?: () => void };
+
+/** Log in for visitors, log out for signed-in users. Streams in, since it depends on the session. */
+function Account({ locale, t, signedIn, className, onClick }: AccountProps) {
+  if (!use(signedIn)) {
+    return (
+      <Link href={localePath(locale, "/login")} onClick={onClick} className={className}>
+        {t.login}
+      </Link>
+    );
+  }
+  return (
+    <form action={signOut} className="contents">
+      <input type="hidden" name="locale" value={locale} />
+      <button type="submit" className={className}>
+        {t.logout}
+      </button>
+    </form>
   );
 }

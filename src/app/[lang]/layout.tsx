@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { getUserId } from "@/lib/auth";
 import { IS_DEMO } from "@/lib/demo";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -46,7 +47,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             {t.site.demoNotice}
           </p>
         )}
-        <SiteHeader locale={locale} t={t.header} />
+        {/* Not awaited: the header streams in the account button, the rest of the page does not wait. */}
+        <SiteHeader locale={locale} t={t.header} signedIn={getUserId().then(Boolean)} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>
