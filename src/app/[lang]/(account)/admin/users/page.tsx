@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { getI18n, pageMetadata } from "@/i18n/server";
+import { getUsers, requireAdmin } from "@/lib/review";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const i18n = await getI18n();
+  return pageMetadata(i18n, "/admin/users", i18n.t.account.users);
+}
+
+async function Users() {
+  await requireAdmin();
+  const { t, formatDate, formatNumber } = await getI18n();
+  const { users, total } = await getUsers();
+
+  return (
+    <>
+      <p className="mt-1 text-muted-foreground">{t.admin.total} {formatNumber(total)}</p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b text-muted-foreground">
+            <tr>
+              <th scope="col" className="py-3 pr-4 font-medium">{t.auth.name}</th>
+              <th scope="col" className="py-3 pr-4 font-medium">{t.admin.registered}</th>
+              <th scope="col" className="py-3 text-right font-medium">{t.admin.listings}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {users.map(({ id, name, created_at, listings }) => (
+              <tr key={id}>
+                <td className="py-3 pr-4 font-medium wrap-anywhere">{name}</td>
+                <td className="py-3 pr-4">{formatDate(created_at)}</td>
+                <td className="py-3 text-right tabular-nums">{formatNumber(listings[0]?.count ?? 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+export default async function UsersPage() {
+  const { t } = await getI18n();
+  return (
+    <>
+      <h1 className="text-2xl font-bold">{t.account.users}</h1>
+      <Suspense fallback={<p className="mt-6 min-h-screen text-muted-foreground">{t.catalogue.loading}</p>}>
+        <Users />
+      </Suspense>
+    </>
+  );
+}

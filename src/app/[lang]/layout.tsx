@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { getUserId } from "@/lib/auth";
+import { getAccount } from "@/lib/account";
 import { getUnreadCount } from "@/lib/chat";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       </head>
       <body className="flex min-h-full flex-col">
         {/* Not awaited: the header streams in the account button, the rest of the page does not wait. */}
-        <SiteHeader locale={locale} t={t.header} sections={t.labels.sections} signedIn={getUserId().then(Boolean)} unread={getUnreadCount()} />
+        <SiteHeader locale={locale} t={t.header} menu={t.account} sections={t.labels.sections} account={getAccount()} unread={getUnreadCount()} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

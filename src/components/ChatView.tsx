@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, MessageCircleIcon } from "lucide-react";
 import Link from "next/link";
-import type { SendResult } from "@/app/[lang]/messages/actions";
+import type { SendResult } from "@/app/[lang]/(account)/messages/actions";
 import { MessageForm } from "@/components/MessageForm";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

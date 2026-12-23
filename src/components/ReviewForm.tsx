@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
-import { reviewListing } from "@/app/[lang]/admin/actions";
+import { reviewListing } from "@/app/[lang]/(account)/admin/actions";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

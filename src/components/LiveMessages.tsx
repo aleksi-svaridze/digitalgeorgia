@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect } from "react";
-import { markRead } from "@/app/[lang]/messages/actions";
+import { markRead } from "@/app/[lang]/(account)/messages/actions";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {

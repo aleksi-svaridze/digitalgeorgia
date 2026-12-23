@@ -2,7 +2,7 @@
 
 import { SendIcon } from "lucide-react";
 import { useState, useTransition } from "react";
-import type { SendResult } from "@/app/[lang]/messages/actions";
+import type { SendResult } from "@/app/[lang]/(account)/messages/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";

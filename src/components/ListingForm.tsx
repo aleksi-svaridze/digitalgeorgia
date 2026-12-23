@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { saveListing } from "@/app/[lang]/dashboard/actions";
+import { saveListing } from "@/app/[lang]/(account)/dashboard/actions";
 import { assetIcons } from "@/components/assetIcons";
 import { Field } from "@/components/Field";
 import { ImageUpload } from "@/components/ImageUpload";
