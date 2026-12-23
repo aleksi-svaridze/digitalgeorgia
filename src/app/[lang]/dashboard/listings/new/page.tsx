@@ -17,7 +17,7 @@ export default async function NewListingPage() {
       <p className="mt-3 mb-10 text-muted-foreground">
         {t.form.newIntro}
       </p>
-      <ListingForm locale={locale} t={t.form} labels={t.labels} />
+      <ListingForm locale={locale} t={t.form} labels={t.labels} listingLabels={t.listing} />
     </Container>
   );
 }

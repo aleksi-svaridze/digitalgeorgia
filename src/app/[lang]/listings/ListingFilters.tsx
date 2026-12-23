@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getI18n } from "@/i18n/server";
-import { WEBSITE_CATEGORIES } from "@/lib/constants";
+import { ASSET_TYPES, WEBSITE_CATEGORIES } from "@/lib/constants";
 import { listingsHref, SORTS, type Filters } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -40,8 +40,9 @@ export async function ListingFilters({ filters }: { filters: Filters }) {
     <div className="grid gap-4">
       <nav aria-label={t.catalogue.typeFilter} className="flex flex-wrap gap-2">
         <FilterLink href={link({})} active={!type}>{t.catalogue.all}</FilterLink>
-        <FilterLink href={link({ type: "website" })} active={type === "website"}>{t.labels.websites}</FilterLink>
-        <FilterLink href={link({ type: "mobile_app" })} active={type === "mobile_app"}>{t.labels.apps}</FilterLink>
+        {ASSET_TYPES.map((item) => (
+          <FilterLink key={item} href={link({ type: item })} active={type === item}>{t.labels.sections[item]}</FilterLink>
+        ))}
       </nav>
 
       {type === "website" && (

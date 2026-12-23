@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       </head>
       <body className="flex min-h-full flex-col">
         {/* Not awaited: the header streams in the account button, the rest of the page does not wait. */}
-        <SiteHeader locale={locale} t={t.header} signedIn={getUserId().then(Boolean)} unread={getUnreadCount()} />
+        <SiteHeader locale={locale} t={t.header} sections={t.labels.sections} signedIn={getUserId().then(Boolean)} unread={getUnreadCount()} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

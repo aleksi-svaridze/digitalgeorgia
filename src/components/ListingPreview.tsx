@@ -142,6 +142,44 @@ const app: Drawing = ({ accent, soft, background }) => (
     </>
   );
 
+// Each fills the right half, next to the name.
+const symbols: Record<"domain" | "hosting" | "service", Drawing> = {
+  domain: ({ accent, soft }) => (
+    <>
+      <circle cx="224" cy="100" r="62" fill={soft} />
+      <g fill="none" stroke={accent} strokeWidth="5">
+        <circle cx="224" cy="100" r="44" />
+        <ellipse cx="224" cy="100" rx="19" ry="44" />
+        <path d="M180 100h88M187 78h74M187 122h74" />
+      </g>
+    </>
+  ),
+  hosting: ({ accent, soft }) => (
+    <>
+      {[36, 82, 128].map((y) => (
+        <g key={y}>
+          <rect x="164" y={y} width="120" height="38" rx="7" fill={accent} />
+          {line(178, y + 16, 46, soft, 6)}
+          <circle cx="252" cy={y + 19} r="4" fill="#fff" />
+          <circle cx="268" cy={y + 19} r="4" fill="#fff" opacity=".6" />
+        </g>
+      ))}
+    </>
+  ),
+  service: ({ accent, soft }) => (
+    <>
+      <rect x="164" y="42" width="120" height="116" rx="9" fill={soft} />
+      {[62, 92, 122].map((y, i) => (
+        <g key={y}>
+          <circle cx="184" cy={y + 8} r="8" fill={accent} />
+          <path d={`M180 ${y + 8}l3 3 6-6`} fill="none" stroke="#fff" strokeWidth="2.5" />
+          {line(202, y + 5, 62 - i * 12, accent, 6)}
+        </g>
+      ))}
+    </>
+  ),
+};
+
 const PALETTES: Colors[] = [
   { background: "#f3d9dc", accent: "#7c1d3b", soft: "#f9eef0" },
   { background: "#cfe6d6", accent: "#22664a", soft: "#eaf5ee" },
@@ -162,11 +200,12 @@ type Props = {
   className?: string;
 };
 
-/** A drawing of the listing's category, shown until sellers can upload images. */
+/** A drawing of the listing's type or category, shown until sellers can upload images. */
 export function ListingPreview({ listing, label, className }: Props) {
   const colors = paletteOf(listing.id);
   const category = listing.category === "other" ? "service" : listing.category;
   const website = listing.asset_type === "website" && category ? websites[category] : undefined;
+  const symbol = listing.asset_type === "website" || listing.asset_type === "mobile_app" ? undefined : symbols[listing.asset_type];
   const name = listing.title.split(":")[0];
 
   return (
@@ -192,6 +231,17 @@ export function ListingPreview({ listing, label, className }: Props) {
             {[196, 218, 240].map((x) => line(x, 11, 14, LINE, 4))}
             <svg y="26" width="264" height="150">{website(colors)}</svg>
           </svg>
+        </>
+      ) : symbol ? (
+        <>
+          {/* Its own viewport cuts a long name off before the drawing. */}
+          <svg width="152" height="200">
+            <text x="20" y="104" fontSize="17" fontWeight="700" fill={colors.accent}>
+              {name}
+            </text>
+          </svg>
+          {line(20, 116, 56, "#fff", 6)}
+          {symbol(colors)}
         </>
       ) : (
         <>

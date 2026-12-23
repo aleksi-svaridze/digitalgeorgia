@@ -90,15 +90,15 @@ export async function ChatView({ userId, activeId, children }: Props) {
 type PaneProps = {
   userId: string;
   name: string;
-  listing: Pick<Listing, "id" | "title" | "price" | "currency"> & { status: string } | null;
+  listing: Pick<Listing, "id" | "asset_type" | "title" | "price" | "currency"> & { status: string } | null;
   messages: Message[];
   send: (form: FormData) => Promise<SendResult>;
 };
 
 /** One conversation: who it is with, the messages, and the field to write. */
 export async function ChatPane({ userId, name, listing, messages, send }: PaneProps) {
-  const { locale, t, href, formatPrice, formatTime } = await getI18n();
-  const about = listing && `${listing.title}, ${formatPrice(listing.price, listing.currency)}`;
+  const { locale, t, href, formatListingPrice, formatTime } = await getI18n();
+  const about = listing && `${listing.title}, ${formatListingPrice(listing)}`;
   const isPublic = listing?.status === "approved" || listing?.status === "sold";
 
   return (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { lang } from "next/root-params";
 import type { Currency } from "@/lib/constants";
+import type { Listing } from "@/lib/listings";
 import { DEFAULT_LOCALE, isLocale, LOCALES, localePath, type Locale } from "./config";
 import { de } from "./dictionaries/de";
 import { en } from "./dictionaries/en";
@@ -18,19 +19,28 @@ export async function getI18n() {
   const value = await lang();
   const locale = isLocale(value) ? value : DEFAULT_LOCALE;
   const intl = INTL_LOCALES[locale];
+  const t = dictionaries[locale];
   const number = { maximumFractionDigits: 0, useGrouping: "always" } as const;
+  const formatPrice = (amount: number, currency: Currency) =>
+    new Intl.NumberFormat(intl, { ...number, style: "currency", currency, currencyDisplay: "narrowSymbol" })
+      .formatToParts(amount)
+      // Intl writes the lari as "GEL" or "ლ" in some languages.
+      .map(({ type, value }) => (type === "currency" ? CURRENCY_SYMBOLS[currency] : value))
+      .join("");
 
   return {
     locale,
-    t: dictionaries[locale],
+    t,
+    formatPrice,
+    /** Hosting is priced per month, services from a starting price, the rest once. */
+    formatListingPrice: ({ asset_type, price, currency }: Pick<Listing, "asset_type" | "price" | "currency">) => {
+      const amount = formatPrice(price, currency);
+      if (asset_type === "hosting") return t.labels.monthlyFrom.replace("{price}", () => amount);
+      if (asset_type === "service") return t.labels.from.replace("{price}", () => amount);
+      return amount;
+    },
     href: (path: string) => localePath(locale, path),
     formatNumber: (amount: number) => new Intl.NumberFormat(intl, number).format(amount),
-    formatPrice: (amount: number, currency: Currency) =>
-      new Intl.NumberFormat(intl, { ...number, style: "currency", currency, currencyDisplay: "narrowSymbol" })
-        .formatToParts(amount)
-        // Intl writes the lari as "GEL" or "ლ" in some languages.
-        .map(({ type, value }) => (type === "currency" ? CURRENCY_SYMBOLS[currency] : value))
-        .join(""),
     formatTime: (isoDate: string) =>
       new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tbilisi" }).format(new Date(isoDate)),
     formatDate: (isoDate: string) =>

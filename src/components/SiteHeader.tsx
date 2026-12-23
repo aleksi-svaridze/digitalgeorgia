@@ -12,11 +12,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
+import { ASSET_TYPES } from "@/lib/constants";
+import { listingsHref } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
-type Props = { locale: Locale; t: Dictionary["header"]; signedIn: Promise<boolean>; unread: Promise<number> };
+type Props = { locale: Locale; t: Dictionary["header"]; sections: Dictionary["labels"]["sections"]; signedIn: Promise<boolean>; unread: Promise<number> };
 
-export function SiteHeader({ locale, t, signedIn, unread }: Props) {
+export function SiteHeader({ locale, t, sections, signedIn, unread }: Props) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const href = (path: string) => localePath(locale, path);
@@ -26,6 +28,8 @@ export function SiteHeader({ locale, t, signedIn, unread }: Props) {
     { href: href("/messages"), label: t.messages, badge: <Suspense><Unread count={unread} label={t.unread} /></Suspense> },
     { href: href("/dashboard"), label: t.dashboard },
   ];
+
+  const sectionLinks = ASSET_TYPES.map((type) => ({ href: href(listingsHref({ type })), label: sections[type] }));
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
@@ -67,7 +71,18 @@ export function SiteHeader({ locale, t, signedIn, unread }: Props) {
             <SheetHeader>
               <SheetTitle>{t.menu}</SheetTitle>
             </SheetHeader>
-            <nav className="flex flex-col gap-1 px-4">
+            <nav className="flex flex-col gap-1 overflow-y-auto px-4 pb-4">
+              {sectionLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={close}
+                  className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "justify-start px-3")}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <hr className="my-2" />
               {links.map((link) => (
                 <Link
                   key={link.href}
@@ -96,6 +111,15 @@ export function SiteHeader({ locale, t, signedIn, unread }: Props) {
           </SheetContent>
         </Sheet>
       </Container>
+      <Container className="hidden lg:block">
+        <nav aria-label={t.catalogue} className="-mx-2.5 flex pb-2">
+          {sectionLinks.map((link) => (
+            <Link key={link.href} href={link.href} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </Container>
     </header>
   );
 }
@@ -112,7 +136,7 @@ function Unread({ count, label }: { count: Promise<number>; label: string }) {
   );
 }
 
-type AccountProps = Omit<Props, "unread"> & { className: string; onClick?: () => void };
+type AccountProps = Omit<Props, "unread" | "sections"> & { className: string; onClick?: () => void };
 
 /** Log in for visitors, log out for signed-in users. Streams in, since it depends on the session. */
 function Account({ locale, t, signedIn, className, onClick }: AccountProps) {

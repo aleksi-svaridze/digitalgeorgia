@@ -67,7 +67,8 @@ function searchText(listing: Listing, labels: Dictionary["labels"]) {
       listing.title,
       listing.description,
       ...listing.tech_stack,
-      ...(asset_type === "website" ? [labels.websites] : [labels.app, labels.apps]),
+      labels.types[asset_type],
+      labels.sections[asset_type],
       // The category's own id is English, so it works in every language.
       ...(category ? [category, labels.categories[category]] : []),
       ...(platform ? [labels.platforms[platform]] : []),

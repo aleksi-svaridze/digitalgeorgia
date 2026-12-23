@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/listings/[
 
 export default async function ListingPage({ params }: PageProps<"/[lang]/listings/[id]">) {
   const { id } = await params;
-  const { t, href, formatPrice, formatDate } = await getI18n();
+  const { t, href, formatListingPrice, formatDate } = await getI18n();
   const [listing, publicListings] = await Promise.all([getPublicListing(id), getPublicListings()]);
   if (!listing) notFound();
 
@@ -52,6 +52,8 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
   const facts = [
     { label: t.listing.type, value: listingKind(listing, t) },
     { label: t.listing.hosting, value: listing.hosting },
+    { label: t.listing.registrar, value: listing.registrar },
+    { label: t.listing.expires, value: listing.expires_on && formatDate(listing.expires_on) },
     { label: t.listing.added, value: formatDate(listing.created_at) },
     { label: t.listing.seller, value: listing.seller_name },
   ].filter(({ value }) => value);
@@ -87,10 +89,10 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
         </div>
 
         <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <Card className="py-6 lg:sticky lg:top-24">
+          <Card className="py-6 lg:sticky lg:top-32">
             <CardContent className="px-6">
               {sold && <Badge className="mb-3 h-7 px-3">{t.labels.statuses.sold}</Badge>}
-              <p className="text-3xl font-bold">{formatPrice(listing.price, listing.currency)}</p>
+              <p className="text-3xl font-bold">{formatListingPrice(listing)}</p>
               {sold ? (
                 <p className="mt-4 text-muted-foreground">{t.listing.soldNote}</p>
               ) : (

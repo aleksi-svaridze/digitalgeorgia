@@ -1,9 +1,9 @@
 import { getUserId } from "@/lib/auth";
-import type { Currency } from "@/lib/constants";
+import type { AssetType, Currency } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 
 /** The listing is null when it was deleted, or when it is unpublished and belongs to the other person. */
-type ChatListing = { id: string; title: string; price: number; currency: Currency; status: string } | null;
+type ChatListing = { id: string; asset_type: AssetType; title: string; price: number; currency: Currency; status: string } | null;
 type Name = { name: string };
 type Participants = { id: string; buyer_id: string; listing: ChatListing; buyer: Name; seller: Name };
 type ListRow = Participants & { last: { body: string; created_at: string }[]; unread: { count: number }[] };
@@ -11,7 +11,7 @@ type ListRow = Participants & { last: { body: string; created_at: string }[]; un
 export type Message = { id: string; sender_id: string; body: string; read_at: string | null; created_at: string };
 
 const PARTICIPANTS =
-  "id, buyer_id, listing:listings(id, title, price, currency, status), " +
+  "id, buyer_id, listing:listings(id, asset_type, title, price, currency, status), " +
   "buyer:profiles!conversations_buyer_id_fkey(name), seller:profiles!conversations_seller_id_fkey(name)";
 
 const otherName = ({ buyer_id, buyer, seller }: Participants, userId: string) =>

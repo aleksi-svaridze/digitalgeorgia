@@ -28,6 +28,9 @@ export type Listing = {
   play_store_url?: string;
   downloads?: number;
   downloads_verified?: boolean;
+  registrar?: string;
+  /** A date without a time, such as "2027-05-31". */
+  expires_on?: string;
   created_at: string;
 };
 
@@ -38,7 +41,7 @@ export const LISTINGS_TAG = "listings";
 const COLUMNS =
   "id, asset_type, status, title, description, price, currency, tech_stack, monthly_revenue, monthly_revenue_verified, " +
   "category, live_url, hosting, monthly_traffic, monthly_traffic_verified, " +
-  "platform, app_store_url, play_store_url, downloads, downloads_verified, created_at, " +
+  "platform, app_store_url, play_store_url, downloads, downloads_verified, registrar, expires_on, created_at, " +
   "seller:profiles!listings_seller_id_fkey(name)";
 
 type Row = Omit<Listing, "seller_name"> & { seller: { name: string } };

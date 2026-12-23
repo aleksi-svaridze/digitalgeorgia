@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function ReviewQueue() {
   if (!(await isAdmin())) notFound();
-  const { t, formatPrice, formatDate } = await getI18n();
+  const { t, formatListingPrice, formatDate } = await getI18n();
   const listings = await getPendingListings();
 
   return (
@@ -41,11 +41,21 @@ async function ReviewQueue() {
             <p className="mt-1 text-muted-foreground">
               {[
                 listingKind(listing, t),
-                formatPrice(listing.price, listing.currency),
+                formatListingPrice(listing),
                 listing.seller.name,
                 formatDate(listing.updated_at),
               ].join(", ")}
             </p>
+            {listing.expires_on && (
+              <>
+                <p className="mt-1 text-muted-foreground">
+                  {[listing.registrar, `${t.listing.expires}: ${formatDate(listing.expires_on)}`].filter(Boolean).join(", ")}
+                </p>
+                <p className="mt-3 max-w-prose rounded-lg bg-secondary px-4 py-3 text-sm leading-relaxed text-secondary-foreground">
+                  {t.admin.domainNote}
+                </p>
+              </>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               {[
                 { label: t.listing.openWebsite, url: listing.live_url },

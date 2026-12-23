@@ -19,7 +19,7 @@ async function EditForm({ params }: Pick<Props, "params">) {
   const [listing] = await getMyListings(locale, id);
   if (!listing) notFound();
 
-  return <ListingForm listing={listing} locale={locale} t={t.form} labels={t.labels} />;
+  return <ListingForm listing={listing} locale={locale} t={t.form} labels={t.labels} listingLabels={t.listing} />;
 }
 
 export default async function EditListingPage({ params }: Props) {

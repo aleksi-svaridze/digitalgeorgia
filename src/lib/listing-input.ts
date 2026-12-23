@@ -3,6 +3,9 @@ import { APP_PLATFORMS, ASSET_TYPES, CURRENCIES, WEBSITE_CATEGORIES } from "./co
 // The largest whole number that fits numeric(12, 2).
 const MAX_NUMBER = 9_999_999_999;
 
+// The same rule as in the database: labels joined by dots, without a protocol, path or spaces.
+const DOMAIN = /^[^\s/:@.]+(\.[^\s/:@.]+)+$/;
+
 /**
  * Turns the listing form into columns of public.listings, or null if a value is not allowed.
  * Only seller-editable columns are read; status and *_verified never come from the form.
@@ -34,28 +37,51 @@ export function parseListing(form: FormData) {
     return check(value, value !== undefined);
   };
 
+  const date = (key: string) => {
+    const value = text(key, 10, true);
+    const time = Date.parse(`${value}T00:00:00Z`);
+    // Date.parse turns 31 February into a day in March.
+    return check(value, !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value);
+  };
+
   const asset_type = choice("asset_type", ASSET_TYPES);
-  const row = {
-    asset_type,
-    title: text("title", 120, true),
-    description: text("description", 5000, true),
-    tech_stack: [...new Set((text("tech_stack", 500) ?? "").split(",").map((item) => item.trim()).filter(Boolean))],
-    price: number("price", true),
-    currency: choice("currency", CURRENCIES),
-    monthly_revenue: number("monthly_revenue"),
-    ...(asset_type === "website"
-      ? {
+  const title = text("title", 120, true);
+  // Each type has its own columns; the database refuses the others.
+  const details = () => {
+    switch (asset_type) {
+      case "website":
+        return {
           category: choice("category", WEBSITE_CATEGORIES),
           live_url: url("live_url", true),
           hosting: text("hosting", 120),
           monthly_traffic: number("monthly_traffic"),
-        }
-      : {
+          monthly_revenue: number("monthly_revenue"),
+        };
+      case "mobile_app":
+        return {
           platform: choice("platform", APP_PLATFORMS),
           app_store_url: url("app_store_url"),
           play_store_url: url("play_store_url"),
           downloads: number("downloads"),
-        }),
+          monthly_revenue: number("monthly_revenue"),
+        };
+      case "domain":
+        check(title, DOMAIN.test(title ?? ""));
+        return { registrar: text("registrar", 120), expires_on: date("expires_on") };
+      case "hosting":
+        return { live_url: url("live_url", true) };
+      case "service":
+        return { live_url: url("live_url") };
+    }
+  };
+  const row = {
+    asset_type,
+    title,
+    description: text("description", 5000, true),
+    tech_stack: [...new Set((text("tech_stack", 500) ?? "").split(",").map((item) => item.trim()).filter(Boolean))],
+    price: number("price", true),
+    currency: choice("currency", CURRENCIES),
+    ...details(),
   };
   return valid ? row : null;
 }

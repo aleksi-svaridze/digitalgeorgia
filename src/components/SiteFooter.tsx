@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { Container } from "@/components/Container";
 import { getI18n } from "@/i18n/server";
+import { ASSET_TYPES } from "@/lib/constants";
+import { listingsHref } from "@/lib/search";
 
 export async function SiteFooter() {
   const { t, href } = await getI18n();
   const groups = [
     {
       title: t.footer.buy,
-      links: [
-        { href: "/listings?type=website", label: t.labels.websites },
-        { href: "/listings?type=mobile_app", label: t.labels.apps },
-      ],
+      links: ASSET_TYPES.map((type) => ({ href: listingsHref({ type }), label: t.labels.sections[type] })),
     },
     {
       title: t.footer.sell,

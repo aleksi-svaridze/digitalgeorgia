@@ -7,14 +7,15 @@ import type { Dictionary } from "@/i18n/dictionaries/ka";
 import { getI18n } from "@/i18n/server";
 import type { Listing } from "@/lib/listings";
 
-/** "SaaS" for a website, "iOS" for an app. */
-export function listingKind({ category, platform }: Pick<Listing, "category" | "platform">, { labels }: Dictionary) {
-  if (platform) return `${labels.app}, ${labels.platforms[platform]}`;
-  return labels.categories[category ?? "other"];
+/** "SaaS" for a website, "App, iOS" for an app, "Domain" for a domain. */
+export function listingKind({ asset_type, category, platform }: Pick<Listing, "asset_type" | "category" | "platform">, { labels }: Dictionary) {
+  if (platform) return `${labels.types[asset_type]}, ${labels.platforms[platform]}`;
+  if (asset_type === "website") return labels.categories[category ?? "other"];
+  return labels.types[asset_type];
 }
 
 export async function ListingCard({ listing }: { listing: Listing }) {
-  const { t, href, formatPrice } = await getI18n();
+  const { t, href, formatListingPrice } = await getI18n();
   const sold = listing.status === "sold";
 
   return (
@@ -33,8 +34,8 @@ export async function ListingCard({ listing }: { listing: Listing }) {
             {listing.title}
           </Link>
         </h3>
-        <p className="mt-auto pt-4 text-xl font-bold">{formatPrice(listing.price, listing.currency)}</p>
-        <div className="mt-4 border-t pt-4">
+        <p className="mt-auto pt-4 text-xl font-bold">{formatListingPrice(listing)}</p>
+        <div className="mt-4 border-t pt-4 has-[dl:empty]:hidden">
           <ListingMetrics listing={listing} compact />
         </div>
       </CardContent>

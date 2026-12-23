@@ -1,5 +1,8 @@
-export const ASSET_TYPES = ["website", "mobile_app"] as const;
+export const ASSET_TYPES = ["website", "mobile_app", "domain", "hosting", "service"] as const;
 export type AssetType = (typeof ASSET_TYPES)[number];
+
+/** Hosting and services have many customers, so unlike the other types they are never marked as sold. */
+export const isOffer = (type: AssetType) => type === "hosting" || type === "service";
 
 // SaaS is a kind of website, not a separate asset type.
 export const WEBSITE_CATEGORIES = [

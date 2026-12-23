@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getI18n, pageMetadata } from "@/i18n/server";
+import { isOffer } from "@/lib/constants";
 import { getMyListings } from "@/lib/my-listings";
 import { isAdmin } from "@/lib/review";
 import { deleteListing, markSold } from "./actions";
@@ -30,7 +31,7 @@ async function AdminLink() {
 }
 
 async function MyListings() {
-  const { locale, t, href, formatPrice } = await getI18n();
+  const { locale, t, href, formatListingPrice } = await getI18n();
   const listings = await getMyListings(locale);
 
   if (listings.length === 0) {
@@ -60,7 +61,7 @@ async function MyListings() {
             <StatusBadge status={listing.status} />
             <h2 className="mt-2 font-semibold wrap-anywhere">{listing.title}</h2>
             <p className="mt-1 text-muted-foreground">
-              {listingKind(listing, t)}, {formatPrice(listing.price, listing.currency)}
+              {listingKind(listing, t)}, {formatListingPrice(listing)}
             </p>
             {listing.rejection_reason && (
               <p className="mt-2 max-w-prose text-sm leading-relaxed text-destructive">
@@ -69,7 +70,7 @@ async function MyListings() {
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {listing.status === "approved" && (
+            {listing.status === "approved" && !isOffer(listing.asset_type) && (
               <ConfirmAction
                 action={markSold.bind(null, listing.id)}
                 locale={locale}
