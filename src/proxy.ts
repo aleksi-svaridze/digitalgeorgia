@@ -30,8 +30,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getClaims();
 
-  // shortcut: this only checks that a session exists, enough while the pages show demo data.
-  // Pages that read real data must check the user themselves, and the database's RLS still decides.
+  // This only checks that a session exists. Every page checks the user itself, and the database's RLS decides.
   const path = `/${rest.join("/")}`;
   if (!data?.claims && PROTECTED.some((page) => path === page || path.startsWith(`${page}/`))) {
     const login = request.nextUrl.clone();

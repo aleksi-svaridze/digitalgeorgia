@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewListingPage() {
-  const { t } = await getI18n();
+  const { locale, t } = await getI18n();
 
   return (
     <Container className="max-w-3xl py-10">
@@ -17,7 +17,7 @@ export default async function NewListingPage() {
       <p className="mt-3 mb-10 text-muted-foreground">
         {t.form.newIntro}
       </p>
-      <ListingForm t={t.form} labels={t.labels} />
+      <ListingForm locale={locale} t={t.form} labels={t.labels} />
     </Container>
   );
 }

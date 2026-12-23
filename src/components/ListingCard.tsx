@@ -5,10 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
 import { getI18n } from "@/i18n/server";
-import type { Listing } from "@/lib/demo";
+import type { Listing } from "@/lib/listings";
 
 /** "SaaS" for a website, "iOS" for an app. */
-export function listingKind({ category, platform }: Listing, { labels }: Dictionary) {
+export function listingKind({ category, platform }: Pick<Listing, "category" | "platform">, { labels }: Dictionary) {
   if (platform) return `${labels.app}, ${labels.platforms[platform]}`;
   return labels.categories[category ?? "other"];
 }
@@ -25,7 +25,7 @@ export async function ListingCard({ listing }: { listing: Listing }) {
       )}
       <CardContent className="flex flex-1 flex-col p-5">
         <p className="text-sm text-muted-foreground">{listingKind(listing, t)}</p>
-        <h3 className="mt-1 text-base leading-snug font-semibold">
+        <h3 className="mt-1 text-base leading-snug font-semibold wrap-anywhere">
           <Link
             href={href(`/listings/${listing.id}`)}
             className="outline-none group-hover:text-primary after:absolute after:inset-0"

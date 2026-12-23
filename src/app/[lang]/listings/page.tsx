@@ -7,7 +7,7 @@ import { ListingGrid } from "@/components/ListingGrid";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getI18n, pageMetadata } from "@/i18n/server";
-import { getDemo } from "@/lib/demo";
+import { getPublicListings } from "@/lib/listings";
 import { filterListings, parseFilters } from "@/lib/search";
 import { ListingFilters } from "./ListingFilters";
 
@@ -17,9 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Results({ searchParams }: Pick<PageProps<"/[lang]/listings">, "searchParams">) {
-  const { locale, t, href } = await getI18n();
+  const { t, href } = await getI18n();
   const filters = parseFilters(await searchParams);
-  const listings = filterListings(getDemo(locale).publicListings, filters, t.labels);
+  const all = await getPublicListings();
+  const listings = filterListings(all, filters, t.labels);
 
   return (
     <>
@@ -36,12 +37,12 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]/listings">, "se
             <EmptyMedia variant="icon">
               <SearchXIcon />
             </EmptyMedia>
-            <EmptyTitle className="text-lg">{t.catalogue.emptyTitle}</EmptyTitle>
-            <EmptyDescription>{t.catalogue.emptyText}</EmptyDescription>
+            <EmptyTitle className="text-lg">{all.length > 0 ? t.catalogue.emptyTitle : t.catalogue.none}</EmptyTitle>
+            {all.length > 0 && <EmptyDescription>{t.catalogue.emptyText}</EmptyDescription>}
           </EmptyHeader>
           <EmptyContent>
-            <Link href={href("/listings")} className={buttonVariants()}>
-              {t.catalogue.clear}
+            <Link href={href(all.length > 0 ? "/listings" : "/dashboard/listings/new")} className={buttonVariants()}>
+              {all.length > 0 ? t.catalogue.clear : t.header.addLong}
             </Link>
           </EmptyContent>
         </Empty>

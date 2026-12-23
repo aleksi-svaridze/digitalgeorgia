@@ -31,6 +31,8 @@ export async function getI18n() {
         // Intl writes the lari as "GEL" or "ლ" in some languages.
         .map(({ type, value }) => (type === "currency" ? CURRENCY_SYMBOLS[currency] : value))
         .join(""),
+    formatTime: (isoDate: string) =>
+      new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tbilisi" }).format(new Date(isoDate)),
     formatDate: (isoDate: string) =>
       new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: "UTC" }).format(new Date(isoDate)),
   };

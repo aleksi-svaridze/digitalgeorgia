@@ -1,102 +1,144 @@
-import { ArrowLeftIcon, SendIcon } from "lucide-react";
+import { ArrowLeftIcon, MessageCircleIcon } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Container } from "@/components/Container";
+import type { SendResult } from "@/app/[lang]/messages/actions";
+import { MessageForm } from "@/components/MessageForm";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getI18n } from "@/i18n/server";
-import { getDemo } from "@/lib/demo";
+import { getConversations, type Message } from "@/lib/chat";
+import type { Listing } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  /** Not set for a chat that has not started; "listingId" says what it will be about. */
-  conversationId?: string;
-  listingId?: string;
-  /** Phones show one pane at a time: the list on /messages, the chat on /messages/[id]. */
-  mobilePane: "list" | "chat";
+  userId: string;
+  /** The open conversation. Phones show one pane at a time: the list, or "children". */
+  activeId?: string;
+  children?: React.ReactNode;
 };
 
-export async function ChatView({ conversationId, listingId, mobilePane }: Props) {
-  const { locale, t, href, formatPrice } = await getI18n();
-  const { conversations, publicListings } = getDemo(locale);
-  const existing = conversations.find(({ id }) => id === conversationId);
-  const listing = publicListings.find(({ id }) => id === (existing?.listing_id ?? listingId));
-  const conversation = existing ?? (listing && { id: "new", with_name: listing.seller_name, messages: [] });
-  if (!conversation) notFound();
+/** The list of conversations with the open one beside it. */
+export async function ChatView({ userId, activeId, children }: Props) {
+  const { t, href, formatTime } = await getI18n();
+  const conversations = await getConversations(userId);
+
+  if (conversations.length === 0 && !children) {
+    return (
+      <Empty className="mt-6 bg-muted py-16">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <MessageCircleIcon />
+          </EmptyMedia>
+          <EmptyTitle className="text-lg">{t.chat.none}</EmptyTitle>
+        </EmptyHeader>
+        <EmptyContent>
+          <Link href={href("/listings")} className={buttonVariants()}>{t.notFound.action}</Link>
+        </EmptyContent>
+      </Empty>
+    );
+  }
 
   return (
-    <Container className="py-8">
-      <h1 className="text-3xl font-bold">{t.chat.title}</h1>
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border md:min-h-[560px] md:grid-cols-[300px_minmax(0,1fr)]">
-        <nav aria-label={t.chat.conversations} className={cn("md:block md:border-r", mobilePane === "chat" && "hidden")}>
-          <ul className="divide-y">
-            {conversations.map((item) => {
-              const active = item.id === conversation.id;
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={href(`/messages/${item.id}`)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex gap-3 p-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset",
-                      active && "md:bg-secondary",
-                    )}
-                  >
-                    <Avatar className="size-10">
-                      <AvatarFallback>{item.with_name[0]}</AvatarFallback>
-                    </Avatar>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex justify-between gap-2">
-                        <span className="truncate font-semibold">{item.with_name}</span>
-                        <span className="text-sm text-muted-foreground">{item.messages.at(-1)?.time}</span>
-                      </span>
-                      <span className="block truncate text-sm text-muted-foreground">{item.messages.at(-1)?.body}</span>
+    <div className="mt-6 grid h-[75vh] min-h-96 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border md:grid-cols-[300px_minmax(0,1fr)]">
+      <nav aria-label={t.chat.conversations} className={cn("min-h-0 overflow-y-auto md:block md:border-r", children && "hidden")}>
+        <ul className="divide-y">
+          {conversations.map(({ id, name, listingTitle, last, unread }) => {
+            const active = id === activeId;
+            return (
+              <li key={id}>
+                <Link
+                  href={href(`/messages/${id}`)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex gap-3 p-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset",
+                    active && "md:bg-secondary",
+                  )}
+                >
+                  <Avatar className="size-10">
+                    <AvatarFallback>{[...name][0]}</AvatarFallback>
+                  </Avatar>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate font-semibold">{name}</span>
+                      {unread > 0 && (
+                        <Badge>
+                          {unread}
+                          <span className="sr-only">{t.chat.unread}</span>
+                        </Badge>
+                      )}
                     </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <section aria-label={`${t.chat.conversation}: ${conversation.with_name}`} className={cn("flex-col md:flex", mobilePane === "chat" ? "flex min-h-[70vh]" : "hidden")}>
-          <div className="flex items-center gap-3 border-b p-4">
-            <Link href={href("/messages")} aria-label={t.chat.back} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}>
-              <ArrowLeftIcon />
-            </Link>
-            <div className="min-w-0">
-              <h2 className="font-semibold">{conversation.with_name}</h2>
-              {listing && (
-                <Link href={href(`/listings/${listing.id}`)} className="block truncate text-sm text-primary max-lg:-my-3 max-lg:py-3 underline-offset-4 hover:underline">
-                  {listing.title}, {formatPrice(listing.price, listing.currency)}
+                    <span className="block truncate text-sm">{listingTitle ?? t.chat.listingGone}</span>
+                    {last && (
+                      <>
+                        <span className={cn("block truncate text-sm", unread > 0 ? "font-medium" : "text-muted-foreground")}>{last.body}</span>
+                        <span className="block text-xs text-muted-foreground">{formatTime(last.created_at)}</span>
+                      </>
+                    )}
+                  </span>
                 </Link>
-              )}
-            </div>
-          </div>
-          {conversation.messages.length === 0 && (
-            <p className="m-auto p-4 text-muted-foreground">{t.chat.empty}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      {children ?? <p className="m-auto p-4 text-muted-foreground max-md:hidden">{t.chat.choose}</p>}
+    </div>
+  );
+}
+
+type PaneProps = {
+  userId: string;
+  name: string;
+  listing: Pick<Listing, "id" | "title" | "price" | "currency"> & { status: string } | null;
+  messages: Message[];
+  send: (form: FormData) => Promise<SendResult>;
+};
+
+/** One conversation: who it is with, the messages, and the field to write. */
+export async function ChatPane({ userId, name, listing, messages, send }: PaneProps) {
+  const { locale, t, href, formatPrice, formatTime } = await getI18n();
+  const about = listing && `${listing.title}, ${formatPrice(listing.price, listing.currency)}`;
+  const isPublic = listing?.status === "approved" || listing?.status === "sold";
+
+  return (
+    <section aria-label={`${t.chat.conversation}: ${name}`} className="flex min-h-0 flex-col">
+      <div className="flex items-center gap-3 border-b p-4">
+        <Link href={href("/messages")} aria-label={t.chat.back} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}>
+          <ArrowLeftIcon />
+        </Link>
+        <div className="min-w-0">
+          <h2 className="truncate font-semibold">{name}</h2>
+          {listing && isPublic ? (
+            <Link href={href(`/listings/${listing.id}`)} className="block truncate text-sm text-primary max-lg:-my-3 max-lg:py-3 underline-offset-4 hover:underline">
+              {about}
+            </Link>
+          ) : (
+            <p className="truncate text-sm text-muted-foreground">{about ?? t.chat.listingGone}</p>
           )}
-          <ol className="flex flex-1 flex-col empty:hidden justify-end gap-3 p-4">
-            {conversation.messages.map(({ sender, body, time }, index) => (
-              <li key={index} className={cn("max-w-[80%]", sender === "me" ? "self-end text-right" : "self-start")}>
-                <p className={cn("inline-block rounded-2xl px-4 py-2.5 text-left leading-relaxed", sender === "me" ? "bg-brand text-white" : "bg-muted")}>
-                  <span className="sr-only">{`${sender === "me" ? t.chat.you : conversation.with_name}: `}</span>
+        </div>
+      </div>
+      {/* Reversed, so the browser keeps the newest message in view without a script. */}
+      <div role="log" tabIndex={0} aria-label={t.chat.conversation} className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset">
+        {messages.length === 0 && <p className="m-auto p-4 text-muted-foreground">{t.chat.empty}</p>}
+        <ol className="flex flex-col gap-3 p-4 empty:hidden">
+          {messages.map(({ id, sender_id, body, created_at }) => {
+            const mine = sender_id === userId;
+            return (
+              <li key={id} className={cn("max-w-[80%]", mine ? "self-end text-right" : "self-start")}>
+                <p className={cn("inline-block rounded-2xl px-4 py-2.5 text-left leading-relaxed whitespace-pre-line wrap-anywhere", mine ? "bg-brand text-white" : "bg-muted")}>
+                  <span className="sr-only">{`${mine ? t.chat.you : name}: `}</span>
                   {body}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">{time}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <time dateTime={created_at}>{formatTime(created_at)}</time>
+                </p>
               </li>
-            ))}
-          </ol>
-          {/* Sending is enabled together with Supabase Realtime (stage 5). */}
-          <form className="flex gap-2 border-t p-4">
-            <Input aria-label={t.chat.message} placeholder={t.chat.soon} disabled />
-            <Button type="button" size="icon" className="size-11" disabled aria-label={t.chat.send}>
-              <SendIcon />
-            </Button>
-          </form>
-        </section>
+            );
+          })}
+        </ol>
       </div>
-    </Container>
+      <MessageForm send={send} locale={locale} t={{ message: t.chat.message, send: t.chat.send }} failed={t.form.failed} />
+    </section>
   );
 }

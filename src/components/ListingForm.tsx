@@ -1,6 +1,8 @@
 "use client";
 
 import { GlobeIcon, ImagePlusIcon, SmartphoneIcon } from "lucide-react";
+import { startTransition, useActionState } from "react";
+import { saveListing } from "@/app/[lang]/dashboard/actions";
 import { ComingSoon } from "@/components/ComingSoon";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
@@ -8,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
-import type { Listing } from "@/lib/demo";
+import type { SavedListing } from "@/lib/my-listings";
 
 type ChoiceProps = { name: string; items: Record<string, string>; defaultValue?: string; placeholder?: string };
 
@@ -28,19 +31,29 @@ function Choice({ name, items, defaultValue, placeholder }: ChoiceProps) {
   );
 }
 
-function NumberInput({ name, value }: { name: string; value?: number }) {
-  return <Input id={name} name={name} type="number" min="0" inputMode="numeric" defaultValue={value} />;
+function NumberInput({ name, value, required }: { name: string; value?: number; required?: boolean }) {
+  return (
+    <Input id={name} name={name} type="number" min="0" max="9999999999" inputMode="numeric" defaultValue={value} required={required} />
+  );
 }
 
-type Props = { listing?: Listing; t: Dictionary["form"]; labels: Dictionary["labels"] };
+type Props = { listing?: SavedListing; locale: Locale; t: Dictionary["form"]; labels: Dictionary["labels"] };
 
-/** Adds a listing, or edits the one passed in. Saving arrives with stage 2. */
-export function ListingForm({ listing, t, labels }: Props) {
-  const action = listing ? t.save : t.submit;
+/** Adds a listing, or edits the one passed in. */
+export function ListingForm({ listing, locale, t, labels }: Props) {
+  const [state, save, pending] = useActionState(saveListing.bind(null, listing?.id), {});
 
   return (
-    <form className="grid gap-12">
-      <ComingSoon id="form-note">{t.soon}</ComingSoon>
+    <form
+      className="grid gap-12"
+      // Not "action": React would then empty the fields after a failed save.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        startTransition(() => save(form));
+      }}
+    >
+      <input type="hidden" name="locale" value={locale} />
       <section>
         <h2 className="text-xl font-bold">{t.what}</h2>
         {/* The type cannot change once a listing exists. */}
@@ -56,6 +69,7 @@ export function ListingForm({ listing, t, labels }: Props) {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="website" className="grid gap-5 sm:grid-cols-2">
+            <input type="hidden" name="asset_type" value="website" />
             <Field id="category" label={t.category}>
               <Choice name="category" items={labels.categories} defaultValue={listing?.category} placeholder={t.choose} />
             </Field>
@@ -66,10 +80,11 @@ export function ListingForm({ listing, t, labels }: Props) {
               <NumberInput name="monthly_traffic" value={listing?.monthly_traffic} />
             </Field>
             <Field id="hosting" label={t.hosting} hint={t.optional}>
-              <Input id="hosting" name="hosting" defaultValue={listing?.hosting} />
+              <Input id="hosting" name="hosting" maxLength={120} defaultValue={listing?.hosting} />
             </Field>
           </TabsContent>
           <TabsContent value="mobile_app" className="grid gap-5 sm:grid-cols-2">
+            <input type="hidden" name="asset_type" value="mobile_app" />
             <Field id="platform" label={t.platform}>
               <Choice name="platform" items={labels.platforms} defaultValue={listing?.platform} placeholder={t.choose} />
             </Field>
@@ -95,19 +110,20 @@ export function ListingForm({ listing, t, labels }: Props) {
           <Textarea id="description" name="description" rows={7} maxLength={5000} defaultValue={listing?.description} className="min-h-40" required />
         </Field>
         <Field id="tech_stack" label={t.tech} hint={t.techHint}>
-          <Input id="tech_stack" name="tech_stack" placeholder="Next.js, PostgreSQL" defaultValue={listing?.tech_stack.join(", ")} />
+          <Input id="tech_stack" name="tech_stack" maxLength={500} placeholder="Next.js, PostgreSQL" defaultValue={listing?.tech_stack.join(", ")} />
         </Field>
         <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-input px-6 py-8 text-center">
           <ImagePlusIcon className="size-6 text-muted-foreground" aria-hidden />
           <p>{t.images}</p>
-          <Button type="button" variant="outline" disabled>{t.chooseImages}</Button>
+          <Button type="button" variant="outline" disabled aria-describedby="images-note">{t.chooseImages}</Button>
+          <ComingSoon id="images-note">{t.imagesSoon}</ComingSoon>
         </div>
       </section>
 
       <section className="grid gap-5 sm:grid-cols-3">
         <h2 className="text-xl font-bold sm:col-span-3">{t.money}</h2>
         <Field id="price" label={t.price}>
-          <NumberInput name="price" value={listing?.price} />
+          <NumberInput name="price" value={listing?.price} required />
         </Field>
         <Field id="currency" label={t.currency}>
           <Choice name="currency" items={labels.currencies} defaultValue={listing?.currency ?? "GEL"} />
@@ -117,9 +133,16 @@ export function ListingForm({ listing, t, labels }: Props) {
         </Field>
       </section>
 
-      <Button type="button" size="lg" disabled aria-describedby="form-note" className="sm:justify-self-start">
-        {action}
-      </Button>
+      <div className="grid gap-4">
+        {state.error && (
+          <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm leading-relaxed text-destructive">
+            {t[state.error]}
+          </p>
+        )}
+        <Button type="submit" size="lg" disabled={pending} className="sm:justify-self-start">
+          {listing ? t.save : t.submit}
+        </Button>
+      </div>
     </form>
   );
 }

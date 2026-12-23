@@ -1,25 +1,17 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { DEFAULT_LOCALE, isLocale, localePath } from "@/i18n/config";
+import { localePath } from "@/i18n/config";
 import { safeNext } from "@/lib/auth";
+import { field, localeOf } from "@/lib/form";
+import { isRateLimited } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthError = "invalid" | "unconfirmed" | "weak" | "email" | "rate" | "failed";
+export type AuthError = "invalid" | "unconfirmed" | "weak" | "email" | "rate" | "blocked" | "failed";
 export type AuthState = { error?: AuthError; sent?: boolean; name?: string; email?: string };
 
 const MIN_PASSWORD = 8;
-
-const field = (form: FormData, key: string) => {
-  const value = form.get(key);
-  return typeof value === "string" ? value : "";
-};
-
-// next/root-params does not work in Server Actions, so forms send the language.
-const localeOf = (form: FormData) => {
-  const value = field(form, "locale");
-  return isLocale(value) ? value : DEFAULT_LOCALE;
-};
 
 /**
  * Where Supabase sends the browser back after Google or the confirmation email.
@@ -31,6 +23,13 @@ function callbackUrl(form: FormData, next?: string) {
   const url = new URL(localePath(localeOf(form), "/auth/callback"), site);
   if (next) url.searchParams.set("next", next);
   return url.toString();
+}
+
+/** Limits each visitor's address. Vercel sets x-real-ip itself; another host must do the same, or clients could forge it. */
+async function isBlocked(action: "signIn" | "signUp") {
+  const list = await headers();
+  const ip = list.get("x-real-ip") ?? list.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  return isRateLimited(`${action}:${ip}`);
 }
 
 function errorOf(code: string | undefined): AuthError {
@@ -56,6 +55,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const email = field(form, "email").trim();
   const password = field(form, "password");
   const kept = { name, email };
+  if (await isBlocked("signUp")) return { ...kept, error: "blocked" };
 
   if (name.length < 1 || name.length > 80) return { ...kept, error: "failed" };
   if (password.length < MIN_PASSWORD) return { ...kept, error: "weak" };
@@ -75,6 +75,8 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const email = field(form, "email").trim();
+  if (await isBlocked("signIn")) return { email, error: "blocked" };
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: field(form, "password") });
   if (error) return { email, error: errorOf(error.code) };

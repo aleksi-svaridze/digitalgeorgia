@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { getUserId } from "@/lib/auth";
-import { IS_DEMO } from "@/lib/demo";
+import { getUnreadCount } from "@/lib/chat";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import "../globals.css";
@@ -24,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL("https://www.digitalgeorgia.shop"),
     title: { default: "Digital Georgia", template: "%s | Digital Georgia" },
     description: t.site.description,
-    robots: IS_DEMO ? { index: false } : undefined,
+    // Asks search engines to stay away until the launch; remove this line then.
+    robots: { index: false },
   };
 }
 
@@ -42,13 +43,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        {IS_DEMO && (
-          <p className="bg-secondary px-4 py-2 text-center text-sm text-secondary-foreground">
-            {t.site.demoNotice}
-          </p>
-        )}
         {/* Not awaited: the header streams in the account button, the rest of the page does not wait. */}
-        <SiteHeader locale={locale} t={t.header} signedIn={getUserId().then(Boolean)} />
+        <SiteHeader locale={locale} t={t.header} signedIn={getUserId().then(Boolean)} unread={getUnreadCount()} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

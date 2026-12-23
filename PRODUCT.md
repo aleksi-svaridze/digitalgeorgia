@@ -31,7 +31,7 @@ Undecided: the owner has not confirmed what sets the product apart. Do not prese
 ## Capabilities and Constraints
 
 - Planned in the MVP: accounts, listings with images, admin review, catalogue with search and filters, and chat. See `docs/MVP.md`.
-- Current state: the interface exists with demo data. Login, sign-up, saving listings, image upload, chat and admin actions do not work yet.
+- Current state: sign-up, login, the seller's dashboard (add, edit, delete, mark as sold), admin review, the catalogue and chat use the database. Image upload does not work yet.
 - Asset types: websites (e-commerce, blog, SaaS, corporate, services, portfolio, other) and mobile apps (iOS, Android, both).
 - Traffic, revenue and downloads each carry a verified flag; unverified figures are labelled as stated by the seller.
 - Not in the MVP: payments and escrow, traffic verification through Google Analytics, automatic hosting detection, and paid listings.
@@ -43,7 +43,6 @@ None are fixed. The owner confirmed that everything can still change, including 
 
 ## Evidence on Hand
 
-- `src/data/demo.json` holds invented listings. They are not real projects, sellers or figures.
 - There are no testimonials, customers, sales numbers or press. Do not invent any.
 
 ## Product Principles

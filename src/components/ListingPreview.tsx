@@ -1,4 +1,5 @@
-import type { Listing, PreviewLayout } from "@/lib/demo";
+import type { WebsiteCategory } from "@/lib/constants";
+import type { Listing } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 type Colors = { accent: string; soft: string; background: string };
@@ -12,8 +13,8 @@ const line = (x: number, y: number, width: number, fill = LINE, height = 5) => (
 );
 
 // Website drawings fill a 264x150 area under the browser bar.
-const websites: Partial<Record<PreviewLayout, Drawing>> = {
-  shop: ({ accent, soft, background }) => (
+const websites: Record<Exclude<WebsiteCategory, "other">, Drawing> = {
+  ecommerce: ({ accent, soft, background }) => (
     <>
       <rect width="264" height="58" fill={accent} />
       {line(16, 16, 92, "#fff", 8)}
@@ -49,7 +50,7 @@ const websites: Partial<Record<PreviewLayout, Drawing>> = {
       ))}
     </>
   ),
-  calendar: ({ accent, soft, background }) => (
+  saas: ({ accent, soft, background }) => (
     <>
       <rect width="52" height="150" fill={accent} />
       {[16, 34, 48, 62, 76].map((y, i) => line(10, y, i ? 28 : 32, i ? background : "#fff"))}
@@ -65,7 +66,7 @@ const websites: Partial<Record<PreviewLayout, Drawing>> = {
       )}
     </>
   ),
-  building: ({ accent, soft, background }) => (
+  corporate: ({ accent, soft, background }) => (
     <>
       <rect width="264" height="150" fill={soft} />
       {line(16, 20, 96, INK, 9)}
@@ -85,7 +86,7 @@ const websites: Partial<Record<PreviewLayout, Drawing>> = {
       )}
     </>
   ),
-  directory: ({ accent, soft, background }) => (
+  service: ({ accent, soft, background }) => (
     <>
       <rect width="264" height="46" fill={background} />
       <rect x="40" y="14" width="184" height="20" rx="10" fill="#fff" />
@@ -106,7 +107,7 @@ const websites: Partial<Record<PreviewLayout, Drawing>> = {
       ))}
     </>
   ),
-  gallery: ({ accent, soft, background }) => (
+  portfolio: ({ accent, soft, background }) => (
     <>
       <rect x="10" y="10" width="92" height="130" fill={background} />
       <circle cx="56" cy="62" r="20" fill={soft} />
@@ -120,95 +121,10 @@ const websites: Partial<Record<PreviewLayout, Drawing>> = {
       <path d="M184 120c18-14 34 12 70-8v28h-70z" fill={accent} />
     </>
   ),
-  quiz: ({ accent, soft, background }) => (
-    <>
-      <rect width="264" height="150" fill={soft} />
-      <rect x="32" y="12" width="200" height="126" rx="7" fill="#fff" />
-      <rect x="46" y="22" width="172" height="5" rx="2.5" fill={background} />
-      <rect x="46" y="22" width="104" height="5" rx="2.5" fill={accent} />
-      {line(46, 38, 130, INK, 8)}
-      {[0, 1, 2, 3].map((i) => (
-        <g key={i} transform={`translate(46 ${54 + i * 20})`}>
-          <rect width="172" height="16" rx="4" fill={i === 1 ? accent : soft} />
-          <circle cx="11" cy="8" r="4" fill={i === 1 ? "#fff" : background} />
-          {line(22, 5.5, [70, 96, 58, 82][i], i === 1 ? "#fff" : LINE)}
-        </g>
-      ))}
-    </>
-  ),
-  invoice: ({ accent, soft, background }) => (
-    <>
-      <rect width="264" height="150" fill={soft} />
-      <rect x="70" y="12" width="124" height="138" fill="#fff" />
-      <rect x="82" y="24" width="20" height="20" rx="4" fill={accent} />
-      {line(144, 26, 38, INK, 8)}
-      {line(156, 39, 26)}
-      <rect x="82" y="56" width="100" height="12" fill={background} />
-      {[76, 88, 100].map((y) => [line(82, y, 48), line(162, y, 20)])}
-      <rect x="132" y="114" width="50" height="16" rx="3" fill={accent} />
-    </>
-  ),
 };
 
-// App drawings fill a 92x170 phone screen.
-const apps: Partial<Record<PreviewLayout, Drawing>> = {
-  trail: ({ accent, soft, background }) => (
-    <>
-      <rect width="92" height="170" fill={soft} />
-      <path d="M0 40c30-20 50 16 92-6v60c-40 16-60-14-92 6z" fill={background} />
-      <path d="M0 64c30-20 50 16 92-6M0 82c30-20 50 16 92-6" fill="none" stroke="#fff" strokeWidth="2" />
-      <path d="M14 104c10-26 30-4 36-26s16-22 26-34" fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round" strokeDasharray="1 7" />
-      <circle cx="14" cy="104" r="5" fill={accent} />
-      <path d="M76 46c-12-14-8-22 0-22s12 8 0 22z" fill={accent} />
-      <rect x="6" y="118" width="80" height="52" rx="8" fill="#fff" />
-      {line(14, 127, 44, INK, 6)}
-      {line(14, 138, 30)}
-      <rect x="14" y="149" width="64" height="14" rx="7" fill={accent} />
-    </>
-  ),
-  word: ({ accent, soft, background }) => {
-    const rows = ["მთები", "წყარო", "ვარდი"];
-    return (
-      <>
-        <rect width="92" height="170" fill={soft} />
-        {line(26, 22, 40, accent, 7)}
-        {rows.flatMap((word, row) =>
-          [0, 1, 2, 3, 4].map((column) => (
-            <g key={`${row}-${column}`} transform={`translate(${6 + column * 16.4} ${42 + row * 17})`}>
-              <rect width="14.5" height="15" rx="2.5" fill={(row + column) % 3 === 0 ? accent : background} />
-              <text x="7.250" y="11" textAnchor="middle" fontSize="9" fontWeight="700" fill={(row + column) % 3 === 0 ? "#fff" : accent}>
-                {word[column]}
-              </text>
-            </g>
-          )),
-        )}
-        {[0, 1, 2].flatMap((row) =>
-          [0, 1, 2, 3, 4, 5, 6].map((key) => (
-            <rect key={`${row}-${key}`} x={6 + key * 11.6} y={114 + row * 16} width="10" height="13" rx="2" fill="#fff" />
-          )),
-        )}
-      </>
-    );
-  },
-  recipe: ({ accent, soft, background }) => (
-    <>
-      <rect width="92" height="170" fill="#fff" />
-      <rect width="92" height="74" fill={background} />
-      <ellipse cx="46" cy="50" rx="34" ry="13" fill="#fff" />
-      <path d="M20 46c4-22 48-22 52 0 0 9-52 9-52 0z" fill={accent} />
-      <path d="M46 28v19M36 30l5 17M56 30l-5 17" stroke={background} strokeWidth="2" />
-      {line(8, 84, 56, INK, 7)}
-      {line(8, 96, 38)}
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(8 ${110 + i * 18})`}>
-          <rect width="76" height="14" rx="4" fill={soft} />
-          <circle cx="9" cy="7" r="3.5" fill={i ? background : accent} />
-          {line(18, 4.5, 46 - i * 8)}
-        </g>
-      ))}
-    </>
-  ),
-  cards: ({ accent, soft, background }) => (
+// Fills a 92x170 phone screen.
+const app: Drawing = ({ accent, soft, background }) => (
     <>
       <rect width="92" height="170" fill={soft} />
       {line(8, 22, 46, INK, 7)}
@@ -224,19 +140,33 @@ const apps: Partial<Record<PreviewLayout, Drawing>> = {
       ))}
       <rect x="30" y="163" width="32" height="3" rx="1.5" fill={background} />
     </>
-  ),
-};
+  );
+
+const PALETTES: Colors[] = [
+  { background: "#f3d9dc", accent: "#7c1d3b", soft: "#f9eef0" },
+  { background: "#cfe6d6", accent: "#22664a", soft: "#eaf5ee" },
+  { background: "#d5def7", accent: "#3148a8", soft: "#edf1fc" },
+  { background: "#fbe0c3", accent: "#b4541a", soft: "#fdf3e8" },
+  { background: "#e3d8f4", accent: "#5b3a9b", soft: "#f3eefb" },
+  { background: "#fbe7a8", accent: "#8a5b00", soft: "#fdf7e2" },
+  { background: "#cfe3ee", accent: "#1f5873", soft: "#eaf3f8" },
+  { background: "#fad4c8", accent: "#b23a1e", soft: "#fdefea" },
+];
+
+/** The same listing always gets the same colours. */
+const paletteOf = (id: string) => PALETTES[[...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % PALETTES.length];
 
 type Props = {
-  listing: Pick<Listing, "title" | "preview">;
+  listing: Pick<Listing, "id" | "title" | "asset_type" | "category">;
   label: string;
   className?: string;
 };
 
-/** A drawn screenshot for demo listings, which have no uploaded images. */
+/** A drawing of the listing's category, shown until sellers can upload images. */
 export function ListingPreview({ listing, label, className }: Props) {
-  const { layout, ...colors } = listing.preview;
-  const website = websites[layout];
+  const colors = paletteOf(listing.id);
+  const category = listing.category === "other" ? "service" : listing.category;
+  const website = listing.asset_type === "website" && category ? websites[category] : undefined;
   const name = listing.title.split(":")[0];
 
   return (
@@ -274,7 +204,7 @@ export function ListingPreview({ listing, label, className }: Props) {
           <rect x="172" y="16" width="104" height="194" rx="15" fill={INK} />
           <svg x="178" y="22" width="92" height="178">
             <rect width="92" height="190" rx="10" fill={colors.soft} />
-            <svg y="0" width="92" height="178">{apps[layout]?.(colors)}</svg>
+            <svg y="0" width="92" height="178">{app(colors)}</svg>
             <rect x="32" y="5" width="28" height="7" rx="3.5" fill={INK} />
           </svg>
         </>

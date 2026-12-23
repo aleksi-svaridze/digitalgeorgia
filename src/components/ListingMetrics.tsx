@@ -1,10 +1,10 @@
 import { BadgeCheckIcon } from "lucide-react";
 import { getI18n } from "@/i18n/server";
-import type { Listing } from "@/lib/demo";
+import type { Listing } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
 /** Revenue and audience, each marked as verified or stated by the seller. */
-export async function ListingMetrics({ listing, compact }: { listing: Listing; compact?: boolean }) {
+export async function ListingMetrics({ listing, compact }: { listing: Omit<Listing, "seller_name">; compact?: boolean }) {
   const { t, formatNumber, formatPrice } = await getI18n();
   const metrics = [
     {

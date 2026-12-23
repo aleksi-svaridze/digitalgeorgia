@@ -7,22 +7,23 @@ import { signOut } from "@/app/[lang]/auth/actions";
 import { Container } from "@/components/Container";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
 import { cn } from "@/lib/utils";
 
-type Props = { locale: Locale; t: Dictionary["header"]; signedIn: Promise<boolean> };
+type Props = { locale: Locale; t: Dictionary["header"]; signedIn: Promise<boolean>; unread: Promise<number> };
 
-export function SiteHeader({ locale, t, signedIn }: Props) {
+export function SiteHeader({ locale, t, signedIn, unread }: Props) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const href = (path: string) => localePath(locale, path);
 
   const links = [
     { href: href("/listings"), label: t.catalogue },
-    { href: href("/messages"), label: t.messages },
+    { href: href("/messages"), label: t.messages, badge: <Suspense><Unread count={unread} label={t.unread} /></Suspense> },
     { href: href("/dashboard"), label: t.dashboard },
   ];
 
@@ -37,6 +38,7 @@ export function SiteHeader({ locale, t, signedIn }: Props) {
           {links.map((link) => (
             <Link key={link.href} href={link.href} className={buttonVariants({ variant: "ghost" })}>
               {link.label}
+              {link.badge}
             </Link>
           ))}
         </nav>
@@ -74,6 +76,7 @@ export function SiteHeader({ locale, t, signedIn }: Props) {
                   className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "justify-start px-3")}
                 >
                   {link.label}
+                  {link.badge}
                 </Link>
               ))}
               <Suspense>
@@ -97,7 +100,19 @@ export function SiteHeader({ locale, t, signedIn }: Props) {
   );
 }
 
-type AccountProps = Props & { className: string; onClick?: () => void };
+/** How many conversations have unread messages. */
+function Unread({ count, label }: { count: Promise<number>; label: string }) {
+  const value = use(count);
+  if (value === 0) return null;
+  return (
+    <Badge>
+      {value}
+      <span className="sr-only">{label}</span>
+    </Badge>
+  );
+}
+
+type AccountProps = Omit<Props, "unread"> & { className: string; onClick?: () => void };
 
 /** Log in for visitors, log out for signed-in users. Streams in, since it depends on the session. */
 function Account({ locale, t, signedIn, className, onClick }: AccountProps) {

@@ -5,7 +5,7 @@ import {
   type WebsiteCategory,
 } from "./constants";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
-import type { Listing } from "./demo";
+import type { Listing } from "./listings";
 
 export const SORTS = ["newest", "cheapest", "priciest"] as const;
 export type Sort = (typeof SORTS)[number];

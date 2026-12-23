@@ -20,7 +20,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getI18n, pageMetadata } from "@/i18n/server";
 import { WEBSITE_CATEGORIES, type WebsiteCategory } from "@/lib/constants";
-import { getDemo } from "@/lib/demo";
+import { getPublicListings } from "@/lib/listings";
 import { listingsHref } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -33,8 +33,6 @@ const categoryIcons: Record<WebsiteCategory, LucideIcon> = {
   portfolio: ImageIcon,
   other: LayoutGridIcon,
 };
-
-const heroIds = ["vazi", "javshani", "bilikebi"];
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(await getI18n(), "/");
@@ -52,11 +50,11 @@ function SectionHeading({ title, href, link }: { title: string; href: string; li
 }
 
 export default async function HomePage() {
-  const { locale, t, href } = await getI18n();
-  const { publicListings } = getDemo(locale);
+  const { t, href } = await getI18n();
+  const publicListings = await getPublicListings();
 
-  const heroListings = heroIds.flatMap((id) => publicListings.find((listing) => listing.id === id) ?? []);
   const available = publicListings.filter(({ status }) => status === "approved");
+  const heroListings = available.slice(0, 3);
   const websites = available.filter(({ asset_type }) => asset_type === "website").slice(0, 6);
   const allApps = publicListings.filter(({ asset_type }) => asset_type === "mobile_app");
   const apps = allApps.filter(({ status }) => status === "approved").slice(0, 3);
@@ -141,17 +139,21 @@ export default async function HomePage() {
         </ul>
       </Container>
 
-      <Container className="pb-12 lg:pb-16">
-        <SectionHeading title={t.home.newWebsites} href={websitesHref} link={t.home.viewAll} />
-        <ListingGrid listings={websites} />
-      </Container>
-
-      <section className="bg-muted">
-        <Container className="py-12 lg:py-16">
-          <SectionHeading title={t.labels.apps} href={appsHref} link={t.home.viewAll} />
-          <ListingGrid listings={apps} />
+      {websites.length > 0 && (
+        <Container className="pb-12 lg:pb-16">
+          <SectionHeading title={t.home.newWebsites} href={websitesHref} link={t.home.viewAll} />
+          <ListingGrid listings={websites} />
         </Container>
-      </section>
+      )}
+
+      {apps.length > 0 && (
+        <section className="bg-muted">
+          <Container className="py-12 lg:py-16">
+            <SectionHeading title={t.labels.apps} href={appsHref} link={t.home.viewAll} />
+            <ListingGrid listings={apps} />
+          </Container>
+        </section>
+      )}
 
       <Container className="grid gap-10 py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
         <div>

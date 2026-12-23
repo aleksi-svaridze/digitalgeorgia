@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Container } from "@/components/Container";
 import { ListingForm } from "@/components/ListingForm";
 import { getI18n } from "@/i18n/server";
-import { getDemo, myListingIds } from "@/lib/demo";
+import { getMyListings } from "@/lib/my-listings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return { title: t.form.editTitle };
 }
 
-export function generateStaticParams() {
-  return myListingIds.map((id) => ({ id }));
-}
+type Props = PageProps<"/[lang]/dashboard/listings/[id]/edit">;
 
-export default async function EditListingPage({ params }: PageProps<"/[lang]/dashboard/listings/[id]/edit">) {
+async function EditForm({ params }: Pick<Props, "params">) {
   const { id } = await params;
   const { locale, t } = await getI18n();
-  const listing = getDemo(locale).myListings.find((item) => item.id === id);
+  const [listing] = await getMyListings(locale, id);
   if (!listing) notFound();
+
+  return <ListingForm listing={listing} locale={locale} t={t.form} labels={t.labels} />;
+}
+
+export default async function EditListingPage({ params }: Props) {
+  const { t } = await getI18n();
 
   return (
     <Container className="max-w-3xl py-10">
@@ -26,7 +31,9 @@ export default async function EditListingPage({ params }: PageProps<"/[lang]/das
       <p className="mt-3 mb-10 text-muted-foreground">
         {t.form.editIntro}
       </p>
-      <ListingForm listing={listing} t={t.form} labels={t.labels} />
+      <Suspense fallback={<p className="min-h-screen text-muted-foreground">{t.catalogue.loading}</p>}>
+        <EditForm params={params} />
+      </Suspense>
     </Container>
   );
 }

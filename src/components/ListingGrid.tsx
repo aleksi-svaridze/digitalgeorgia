@@ -1,5 +1,5 @@
 import { ListingCard } from "@/components/ListingCard";
-import type { Listing } from "@/lib/demo";
+import type { Listing } from "@/lib/listings";
 
 export function ListingGrid({ listings }: { listings: Listing[] }) {
   return (

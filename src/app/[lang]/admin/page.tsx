@@ -1,46 +1,96 @@
+import { CircleCheckIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/ComingSoon";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Container } from "@/components/Container";
 import { listingKind } from "@/components/ListingCard";
-import { ListingPreview } from "@/components/ListingPreview";
-import { Button } from "@/components/ui/button";
+import { ListingMetrics } from "@/components/ListingMetrics";
+import { ReviewForm } from "@/components/ReviewForm";
+import { buttonVariants } from "@/components/ui/button";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getI18n, pageMetadata } from "@/i18n/server";
-import { getDemo } from "@/lib/demo";
+import { getPendingListings, isAdmin } from "@/lib/review";
 
 export async function generateMetadata(): Promise<Metadata> {
   const i18n = await getI18n();
   return pageMetadata(i18n, "/admin", i18n.t.admin.title);
 }
 
-export default async function AdminPage() {
-  const { locale, t, formatPrice } = await getI18n();
+async function ReviewQueue() {
+  if (!(await isAdmin())) notFound();
+  const { t, formatPrice, formatDate } = await getI18n();
+  const listings = await getPendingListings();
 
   return (
-    <Container className="py-10">
+    <>
       <h1 className="text-3xl font-bold">{t.admin.heading}</h1>
-      <div className="mt-6">
-        <ComingSoon id="admin-note">
-          {t.admin.soon}
-        </ComingSoon>
-      </div>
-      <ul className="mt-6 divide-y border-y">
-        {getDemo(locale).pendingListings.map((listing) => (
-          <li key={listing.id} className="grid gap-6 py-6 md:grid-cols-[280px_minmax(0,1fr)]">
-            <ListingPreview listing={listing} label={t.labels.preview} className="rounded-lg" />
-            <div>
-              <h2 className="text-lg font-semibold">{listing.title}</h2>
-              <p className="mt-1 text-muted-foreground">
-                {listingKind(listing, t)}, {formatPrice(listing.price, listing.currency)}, {listing.seller_name}
-              </p>
-              <p className="mt-3 max-w-prose leading-relaxed">{listing.description}</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button disabled aria-describedby="admin-note">{t.admin.approve}</Button>
-                <Button disabled variant="outline" aria-describedby="admin-note">{t.admin.reject}</Button>
-              </div>
+      {listings.length === 0 && (
+        <Empty className="mt-8 bg-muted py-16">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CircleCheckIcon />
+            </EmptyMedia>
+            <EmptyTitle className="text-lg">{t.admin.empty}</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
+      )}
+      <ul className="mt-6 divide-y border-y empty:hidden">
+        {listings.map((listing) => (
+          <li key={listing.id} className="py-8 wrap-anywhere">
+            <h2 className="text-lg font-semibold">{listing.title}</h2>
+            <p className="mt-1 text-muted-foreground">
+              {[
+                listingKind(listing, t),
+                formatPrice(listing.price, listing.currency),
+                listing.seller.name,
+                formatDate(listing.updated_at),
+              ].join(", ")}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { label: t.listing.openWebsite, url: listing.live_url },
+                { label: "App Store", url: listing.app_store_url },
+                { label: "Google Play", url: listing.play_store_url },
+              ].map(
+                ({ label, url }) =>
+                  url && (
+                    // The full address is shown, so the admin sees where it leads before opening it.
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className={buttonVariants({ variant: "outline", className: "h-auto max-w-full py-2 whitespace-normal" })}
+                    >
+                      {label}: {url}
+                      <ExternalLinkIcon />
+                    </a>
+                  ),
+              )}
             </div>
+            <p className="mt-4 max-w-prose leading-relaxed whitespace-pre-line">{listing.description}</p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              {[...listing.tech_stack, listing.hosting].filter(Boolean).join(", ")}
+            </p>
+            <div className="mt-4">
+              <ListingMetrics listing={listing} />
+            </div>
+            <ReviewForm id={listing.id} updatedAt={listing.updated_at} title={listing.title} t={t.admin} failed={t.form.failed} />
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+export default async function AdminPage() {
+  const { t } = await getI18n();
+
+  return (
+    <Container className="py-10">
+      <Suspense fallback={<p className="min-h-screen text-muted-foreground">{t.catalogue.loading}</p>}>
+        <ReviewQueue />
+      </Suspense>
     </Container>
   );
 }
