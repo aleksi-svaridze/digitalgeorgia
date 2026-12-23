@@ -1,11 +1,10 @@
 "use client";
 
-import { ImagePlusIcon } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
 import { saveListing } from "@/app/[lang]/dashboard/actions";
 import { assetIcons } from "@/components/assetIcons";
-import { ComingSoon } from "@/components/ComingSoon";
 import { Field } from "@/components/Field";
+import { ImageUpload } from "@/components/ImageUpload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,6 +44,7 @@ type Props = { listing?: SavedListing; locale: Locale; t: Dictionary["form"]; la
 export function ListingForm({ listing, locale, t, labels, listingLabels }: Props) {
   const [state, save, pending] = useActionState(saveListing.bind(null, listing?.id), {});
   const [type, setType] = useState<AssetType>(listing?.asset_type ?? "website");
+  const [uploading, setUploading] = useState(false);
   // These types have their own hints and no revenue.
   const special = type === "website" || type === "mobile_app" ? undefined : type;
   const isDomain = type === "domain";
@@ -55,6 +55,8 @@ export function ListingForm({ listing, locale, t, labels, listingLabels }: Props
       // Not "action": React would then empty the fields after a failed save.
       onSubmit={(event) => {
         event.preventDefault();
+        // Enter submits even while the button is disabled in some browsers.
+        if (uploading) return;
         const form = new FormData(event.currentTarget);
         startTransition(() => save(form));
       }}
@@ -144,12 +146,7 @@ export function ListingForm({ listing, locale, t, labels, listingLabels }: Props
             <Input id="tech_stack" name="tech_stack" maxLength={500} placeholder="Next.js, PostgreSQL" defaultValue={listing?.tech_stack.join(", ")} />
           </Field>
         )}
-        <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-input px-6 py-8 text-center">
-          <ImagePlusIcon className="size-6 text-muted-foreground" aria-hidden />
-          <p>{t.images}</p>
-          <Button type="button" variant="outline" disabled aria-describedby="images-note">{t.chooseImages}</Button>
-          <ComingSoon id="images-note">{t.imagesSoon}</ComingSoon>
-        </div>
+        <ImageUpload defaultPaths={listing?.image_paths} busy={uploading} onBusyChange={setUploading} t={t} />
       </section>
 
       <section className="grid gap-5 sm:grid-cols-3">
@@ -173,7 +170,7 @@ export function ListingForm({ listing, locale, t, labels, listingLabels }: Props
             {t[state.error]}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={pending} className="sm:justify-self-start">
+        <Button type="submit" size="lg" disabled={pending || uploading} className="sm:justify-self-start">
           {listing ? t.save : t.submit}
         </Button>
       </div>

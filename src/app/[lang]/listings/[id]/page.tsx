@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/Container";
 import { listingKind } from "@/components/ListingCard";
 import { ListingGrid } from "@/components/ListingGrid";
+import { ListingImages } from "@/components/ListingImages";
 import { ListingMetrics } from "@/components/ListingMetrics";
 import { ListingPreview } from "@/components/ListingPreview";
 import { Badge } from "@/components/ui/badge";
@@ -84,7 +85,8 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="lg:col-start-1">
-          <ListingPreview listing={listing} label={t.labels.preview} className="rounded-xl" />
+          <ListingPreview listing={listing} label={t.labels.preview} sizes="(min-width: 1024px) 740px, 100vw" className="rounded-xl" />
+          <ListingImages listing={listing} label={t.form.image} skipFirst className="mt-3" />
           <h1 className="mt-8 text-2xl leading-tight font-bold text-balance wrap-anywhere sm:text-3xl">{listing.title}</h1>
         </div>
 

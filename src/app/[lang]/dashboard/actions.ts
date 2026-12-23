@@ -17,7 +17,7 @@ export type ListingState = { error?: "invalid" | "failed" };
 export async function saveListing(id: string | undefined, _: ListingState, form: FormData): Promise<ListingState> {
   const locale = localeOf(form);
   const seller_id = await requireUserId(locale);
-  const row = parseListing(form);
+  const row = parseListing(form, seller_id);
   if (!row) return { error: "invalid" };
 
   const supabase = await createClient();

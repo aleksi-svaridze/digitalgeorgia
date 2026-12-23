@@ -8,15 +8,18 @@ const website = {
 };
 const app = { asset_type: "mobile_app", title: "App", description: "x", price: "0", currency: "USD", platform: "ios" };
 
+const SELLER = "11111111-1111-4111-8111-111111111111";
+const image = (owner: string, n = 1) => `${owner}/22222222-2222-4222-8222-22222222222${n}.jpg`;
+
 function parse(values: Record<string, string>) {
   const form = new FormData();
   for (const [key, value] of Object.entries(values)) form.set(key, value);
-  return parseListing(form);
+  return parseListing(form, SELLER);
 }
 
 test("cleans a website", () => {
   assert.deepEqual(parse(website), {
-    asset_type: "website", title: "Shop", description: "a\nb", tech_stack: ["Next.js", "SQL"],
+    asset_type: "website", title: "Shop", description: "a\nb", tech_stack: ["Next.js", "SQL"], image_paths: [],
     price: 100, currency: "GEL", monthly_revenue: null,
     category: "blog", live_url: "https://a.ge", hosting: null, monthly_traffic: null,
   });
@@ -55,4 +58,19 @@ test("rejects bad values", () => {
     { live_url: "https://" }, { asset_type: "domain" }, { asset_type: "other" },
   ];
   for (const change of bad) assert.equal(parse({ ...website, ...change }), null, JSON.stringify(change));
+});
+
+test("accepts only the seller's own images, up to 8", () => {
+  const withImages = (paths: string[]) => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(app)) form.set(key, value);
+    for (const path of paths) form.append("image_paths", path);
+    return parseListing(form, SELLER);
+  };
+  const eight = Array.from({ length: 8 }, (_, n) => image(SELLER, n));
+  assert.deepEqual(withImages(eight)?.image_paths, eight);
+  assert.equal(withImages([...eight, image(SELLER, 9)]), null);
+  for (const path of [image("33333333-3333-4333-8333-333333333333"), `${SELLER}/../x.jpg`, `${SELLER}/a.svg`, "https://a.ge/x.jpg", ""]) {
+    assert.equal(withImages([path]), null, path);
+  }
 });

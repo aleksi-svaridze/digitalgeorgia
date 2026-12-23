@@ -1,3 +1,4 @@
+import { isOwnImage, MAX_IMAGES } from "./images.ts";
 import { APP_PLATFORMS, ASSET_TYPES, CURRENCIES, WEBSITE_CATEGORIES } from "./constants.ts";
 
 // The largest whole number that fits numeric(12, 2).
@@ -10,7 +11,7 @@ const DOMAIN = /^[^\s/:@.]+(\.[^\s/:@.]+)+$/;
  * Turns the listing form into columns of public.listings, or null if a value is not allowed.
  * Only seller-editable columns are read; status and *_verified never come from the form.
  */
-export function parseListing(form: FormData) {
+export function parseListing(form: FormData, sellerId: string) {
   let valid = true;
   const check = <T>(value: T, ok: boolean) => {
     valid &&= ok;
@@ -74,11 +75,15 @@ export function parseListing(form: FormData) {
         return { live_url: url("live_url") };
     }
   };
+  const image_paths = [...new Set(form.getAll("image_paths").map(String))];
+  check(null, image_paths.length <= MAX_IMAGES && image_paths.every((path) => isOwnImage(path, sellerId)));
+
   const row = {
     asset_type,
     title,
     description: text("description", 5000, true),
     tech_stack: [...new Set((text("tech_stack", 500) ?? "").split(",").map((item) => item.trim()).filter(Boolean))],
+    image_paths,
     price: number("price", true),
     currency: choice("currency", CURRENCIES),
     ...details(),

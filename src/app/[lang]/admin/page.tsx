@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/Container";
 import { listingKind } from "@/components/ListingCard";
+import { ListingImages } from "@/components/ListingImages";
 import { ListingMetrics } from "@/components/ListingMetrics";
 import { ReviewForm } from "@/components/ReviewForm";
 import { buttonVariants } from "@/components/ui/button";
@@ -78,6 +79,7 @@ async function ReviewQueue() {
                   ),
               )}
             </div>
+            <ListingImages listing={listing} label={t.form.image} className="mt-4" />
             <p className="mt-4 max-w-prose leading-relaxed whitespace-pre-line">{listing.description}</p>
             <p className="mt-4 text-sm text-muted-foreground">
               {[...listing.tech_stack, listing.hosting].filter(Boolean).join(", ")}

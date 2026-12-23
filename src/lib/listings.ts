@@ -16,6 +16,8 @@ export type Listing = {
   price: number;
   currency: Currency;
   tech_stack: string[];
+  /** Paths inside the listing-images bucket; the first one is the cover. */
+  image_paths: string[];
   monthly_revenue?: number;
   monthly_revenue_verified?: boolean;
   category?: WebsiteCategory;
@@ -39,7 +41,7 @@ export const LISTINGS_TAG = "listings";
 
 // Named one by one, so columns such as rejection_reason and proof_image_paths stay out of public pages.
 const COLUMNS =
-  "id, asset_type, status, title, description, price, currency, tech_stack, monthly_revenue, monthly_revenue_verified, " +
+  "id, asset_type, status, title, description, price, currency, tech_stack, image_paths, monthly_revenue, monthly_revenue_verified, " +
   "category, live_url, hosting, monthly_traffic, monthly_traffic_verified, " +
   "platform, app_store_url, play_store_url, downloads, downloads_verified, registrar, expires_on, created_at, " +
   "seller:profiles!listings_seller_id_fkey(name)";

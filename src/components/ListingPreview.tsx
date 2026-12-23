@@ -1,4 +1,6 @@
+import Image from "next/image";
 import type { WebsiteCategory } from "@/lib/constants";
+import { imageUrls } from "@/lib/images";
 import type { Listing } from "@/lib/listings";
 import { cn } from "@/lib/utils";
 
@@ -195,18 +197,29 @@ const PALETTES: Colors[] = [
 const paletteOf = (id: string) => PALETTES[[...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % PALETTES.length];
 
 type Props = {
-  listing: Pick<Listing, "id" | "title" | "asset_type" | "category">;
+  listing: Pick<Listing, "id" | "title" | "asset_type" | "category" | "image_paths">;
   label: string;
+  /** How wide the image is shown, so that browsers load a fitting size. */
+  sizes?: string;
   className?: string;
 };
 
-/** A drawing of the listing's type or category, shown until sellers can upload images. */
-export function ListingPreview({ listing, label, className }: Props) {
+/** The listing's first image, or a drawing of its type or category. */
+export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw", className }: Props) {
   const colors = paletteOf(listing.id);
   const category = listing.category === "other" ? "service" : listing.category;
   const website = listing.asset_type === "website" && category ? websites[category] : undefined;
   const symbol = listing.asset_type === "website" || listing.asset_type === "mobile_app" ? undefined : symbols[listing.asset_type];
   const name = listing.title.split(":")[0];
+
+  const [cover] = imageUrls(listing.image_paths);
+  if (cover) {
+    return (
+      <div className={cn("relative aspect-8/5 w-full overflow-hidden bg-muted", className)}>
+        <Image src={cover} alt={`${name}, ${label}`} fill sizes={sizes} className="object-cover" />
+      </div>
+    );
+  }
 
   return (
     <svg
