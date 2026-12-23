@@ -216,7 +216,7 @@ export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 37
   if (cover) {
     return (
       <div className={cn("relative aspect-8/5 w-full overflow-hidden bg-muted", className)}>
-        <Image src={cover} alt={`${name}, ${label}`} fill sizes={sizes} className="object-cover" />
+        <Image src={cover} alt={`${name}, ${label}`} fill sizes={sizes} className="object-cover object-left-top" />
       </div>
     );
   }

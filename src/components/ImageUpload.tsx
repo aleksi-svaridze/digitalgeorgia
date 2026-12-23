@@ -100,7 +100,7 @@ export function ImageUpload({ defaultPaths = [], busy, onBusyChange, t }: Props)
           {paths.map((path, index) => (
             <li key={path} className="relative aspect-8/5 overflow-hidden rounded-lg border bg-muted">
               {imageUrls([path]).map((url) => (
-                <Image key={url} src={url} alt={`${t.image} ${index + 1}`} fill sizes="200px" className="object-cover" />
+                <Image key={url} src={url} alt={`${t.image} ${index + 1}`} fill sizes="200px" className="object-cover object-left-top" />
               ))}
               <Button
                 type="button"

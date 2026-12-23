@@ -22,7 +22,7 @@ export function ListingImages({ listing, label, skipFirst = false, className }: 
             rel="noopener noreferrer"
             className="relative block aspect-8/5 overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
-            <Image src={url} alt={name} fill sizes="(min-width: 640px) 200px, 50vw" className="object-cover" />
+            <Image src={url} alt={name} fill sizes="(min-width: 640px) 200px, 50vw" className="object-cover object-left-top" />
           </a>
         </li>
       ))}
