@@ -71,8 +71,6 @@ export const en: Dictionary = {
     searchLabel: "Search projects",
     searchPlaceholder: "e.g. shop, blog, React",
     search: "Search",
-    categories: "What are you looking for?",
-    newWebsites: "New websites",
     viewAll: "View all",
     sellTitle: "Sell your project",
     steps: [
@@ -158,6 +156,8 @@ export const en: Dictionary = {
   form: {
     newTitle: "Add a listing",
     newIntro: "An administrator reviews each listing before it is published.",
+    adminIntro: "An administrator's listing is published at once, without a review.",
+    publish: "Publish",
     editTitle: "Edit listing",
     editIntro: "After a change, the listing is reviewed again.",
     what: "What are you selling?",

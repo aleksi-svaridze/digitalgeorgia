@@ -7,6 +7,7 @@ import { localeOf } from "@/lib/form";
 import { parseListing } from "@/lib/listing-input";
 import { LISTINGS_TAG } from "@/lib/listings";
 import { requireUserId } from "@/lib/my-listings";
+import { isAdmin } from "@/lib/review";
 import { createClient } from "@/lib/supabase/server";
 
 export type ListingState = { error?: "invalid" | "failed" };
@@ -24,7 +25,8 @@ export async function saveListing(id: string | undefined, _: ListingState, form:
   const table = supabase.from("listings");
   const { data, error } = await (id
     ? table.update(row).eq("id", id).eq("seller_id", seller_id)
-    : table.insert({ ...row, seller_id })
+    // An admin has no one to review them. The database ignores this status from everyone else.
+    : table.insert({ ...row, seller_id, ...((await isAdmin()) && { status: "approved" }) })
   ).select("id");
   if (error) console.error("Saving a listing failed:", error.code, error.message);
   if (!data?.length) return { error: "failed" };

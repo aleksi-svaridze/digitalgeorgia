@@ -71,8 +71,6 @@ export const ru: Dictionary = {
     searchLabel: "Поиск проектов",
     searchPlaceholder: "напр. магазин, блог, React",
     search: "Найти",
-    categories: "Что вы ищете?",
-    newWebsites: "Новые сайты",
     viewAll: "Смотреть все",
     sellTitle: "Продайте свой проект",
     steps: [
@@ -158,6 +156,8 @@ export const ru: Dictionary = {
   form: {
     newTitle: "Новое объявление",
     newIntro: "Перед публикацией объявление проверит администратор.",
+    adminIntro: "Объявление администратора публикуется сразу, без проверки.",
+    publish: "Опубликовать",
     editTitle: "Изменить объявление",
     editIntro: "После изменения объявление проверят заново.",
     what: "Что вы продаёте?",

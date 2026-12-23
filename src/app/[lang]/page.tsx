@@ -1,51 +1,73 @@
-import {
-  BriefcaseIcon,
-  BuildingIcon,
-  CloudIcon,
-  ImageIcon,
-  LayoutGridIcon,
-  NewspaperIcon,
-  SearchIcon,
-  ShoppingBagIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { assetIcons } from "@/components/assetIcons";
 import { Container } from "@/components/Container";
-import { ListingGrid } from "@/components/ListingGrid";
+import { homeCards } from "@/components/HomeCards";
 import { ListingPreview } from "@/components/ListingPreview";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getI18n, pageMetadata } from "@/i18n/server";
-import { ASSET_TYPES, WEBSITE_CATEGORIES, type WebsiteCategory } from "@/lib/constants";
-import { getPublicListings } from "@/lib/listings";
+import { WEBSITE_CATEGORIES, type AssetType } from "@/lib/constants";
+import { getPublicListings, type Listing } from "@/lib/listings";
 import { listingsHref } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
-const categoryIcons: Record<WebsiteCategory, LucideIcon> = {
-  ecommerce: ShoppingBagIcon,
-  blog: NewspaperIcon,
-  saas: CloudIcon,
-  corporate: BuildingIcon,
-  service: BriefcaseIcon,
-  portfolio: ImageIcon,
-  other: LayoutGridIcon,
-};
+const SECTIONS: AssetType[] = ["website", "domain", "mobile_app", "hosting", "service"];
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(await getI18n(), "/");
 }
 
-function SectionHeading({ title, href, link }: { title: string; href: string; link: string }) {
+/** One type of listing with its own kind of cards, or an invitation to add the first one. */
+async function Section({ type, listings, className }: { type: AssetType; listings: Listing[]; className?: string }) {
+  const { t, href } = await getI18n();
+  const { Cards, limit } = homeCards[type];
+  const Icon = assetIcons[type];
+  const categories =
+    type === "website"
+      ? WEBSITE_CATEGORIES.map((category) => ({ category, count: listings.filter((listing) => listing.category === category).length })).filter(({ count }) => count > 0)
+      : [];
+
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
-      <Link href={href} className="py-2 text-sm font-medium text-primary max-lg:py-3 underline-offset-4 hover:underline">
-        {link}
-      </Link>
-    </div>
+    <section aria-labelledby={`home-${type}`} className={className}>
+      <Container className="py-12 lg:py-16">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <h2 id={`home-${type}`} className="flex items-center gap-3 text-2xl font-bold sm:text-3xl">
+            <Icon className="size-7 shrink-0 text-primary" aria-hidden />
+            {t.labels.sections[type]}
+          </h2>
+          {listings.length > 0 && (
+            <Link href={href(listingsHref({ type }))} className="py-2 text-sm font-medium text-primary underline-offset-4 hover:underline max-lg:py-3">
+              {t.home.viewAll} ({listings.length})<span className="sr-only">: {t.labels.sections[type]}</span>
+            </Link>
+          )}
+        </div>
+        {categories.length > 1 && (
+          <ul className="mb-6 flex flex-wrap gap-2">
+            {categories.map(({ category, count }) => (
+              <li key={category}>
+                <Link href={href(listingsHref({ category }))} className={buttonVariants({ variant: "secondary" })}>
+                  {t.labels.categories[category]} <span className="font-normal tabular-nums">{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {listings.length > 0 ? (
+          <Cards listings={listings.slice(0, limit)} />
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-input p-5">
+            <p className="text-muted-foreground">{t.catalogue.none}</p>
+            <Link href={href("/dashboard/listings/new")} className={buttonVariants({ variant: "outline" })}>
+              <PlusIcon />
+              {t.header.addLong}
+            </Link>
+          </div>
+        )}
+      </Container>
+    </section>
   );
 }
 
@@ -55,25 +77,6 @@ export default async function HomePage() {
 
   const available = publicListings.filter(({ status }) => status === "approved");
   const heroListings = available.slice(0, 3);
-  const websites = available.filter(({ asset_type }) => asset_type === "website").slice(0, 6);
-  const apps = available.filter(({ asset_type }) => asset_type === "mobile_app").slice(0, 3);
-
-  const websitesHref = href(listingsHref({ type: "website" }));
-  const appsHref = href(listingsHref({ type: "mobile_app" }));
-  const tiles = [
-    ...WEBSITE_CATEGORIES.map((category) => ({
-      label: t.labels.categories[category],
-      href: href(listingsHref({ category })),
-      Icon: categoryIcons[category],
-      count: publicListings.filter((listing) => listing.category === category).length,
-    })),
-    ...ASSET_TYPES.filter((type) => type !== "website").map((type) => ({
-      label: t.labels.sections[type],
-      href: href(listingsHref({ type })),
-      Icon: assetIcons[type],
-      count: publicListings.filter((listing) => listing.asset_type === type).length,
-    })),
-  ];
 
   return (
     <>
@@ -125,41 +128,16 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Container className="py-12 lg:py-16">
-        <h2 className="text-2xl font-bold sm:text-3xl">{t.home.categories}</h2>
-        <ul className="mt-6 grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
-          {tiles.map(({ label, href: tileHref, Icon, count }) => (
-            <li key={tileHref}>
-              <Link
-                href={tileHref}
-                className="grid h-full grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 rounded-xl bg-secondary p-4 max-sm:content-start max-sm:px-3 text-secondary-foreground sm:grid-cols-[auto_1fr_auto] outline-none transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-3 focus-visible:ring-ring"
-              >
-                <Icon className="size-5 shrink-0" aria-hidden />
-                <span className="font-semibold max-sm:order-last max-sm:col-span-2">{label}</span>
-                <span className="text-right text-sm">{count}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      {SECTIONS.map((type, index) => (
+        <Section
+          key={type}
+          type={type}
+          listings={available.filter(({ asset_type }) => asset_type === type)}
+          className={index % 2 === 1 ? "bg-muted" : undefined}
+        />
+      ))}
 
-      {websites.length > 0 && (
-        <Container className="pb-12 lg:pb-16">
-          <SectionHeading title={t.home.newWebsites} href={websitesHref} link={t.home.viewAll} />
-          <ListingGrid listings={websites} />
-        </Container>
-      )}
-
-      {apps.length > 0 && (
-        <section className="bg-muted">
-          <Container className="py-12 lg:py-16">
-            <SectionHeading title={t.labels.sections.mobile_app} href={appsHref} link={t.home.viewAll} />
-            <ListingGrid listings={apps} />
-          </Container>
-        </section>
-      )}
-
-      <Container className="grid gap-10 py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
+      <Container className="grid gap-10 border-t py-12 lg:grid-cols-[1fr_2fr] lg:py-20">
         <div>
           <h2 className="text-2xl font-bold sm:text-3xl">{t.home.sellTitle}</h2>
           <Link href={href("/dashboard/listings/new")} className={cn(buttonVariants({ size: "lg" }), "mt-6")}>
