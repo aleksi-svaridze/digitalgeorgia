@@ -5,17 +5,12 @@
 -- Remove them before launch:
 --   delete from public.listings where id::text like '00000000-0000-4000-8000-%';
 
-begin;
-
 -- They belong to the test seller, the owner of the "beartist.ge" listing. Without that listing this stops with an error.
-create temporary table demo on commit drop as
-select seller_id from public.listings where title = 'beartist.ge';
-
 insert into public.listings
   (id, seller_id, asset_type, status, title, description, price, currency, tech_stack,
    category, live_url, hosting, monthly_traffic, monthly_revenue, platform, downloads, registrar, expires_on, created_at)
 select
-  ('00000000-0000-4000-8000-' || lpad(v.n::text, 12, '0'))::uuid, (select seller_id from demo),
+  ('00000000-0000-4000-8000-' || lpad(v.n::text, 12, '0'))::uuid, (select seller_id from public.listings where title = 'beartist.ge'),
   v.asset_type, v.status, v.title, v.description || E'\n\nეს სატესტო განცხადებაა.', v.price, v.currency, v.tech_stack::text[],
   v.category, v.live_url, v.hosting, v.traffic, v.revenue, v.platform, v.downloads, v.registrar, v.expires_on::date,
   now() - v.n * interval '1 minute'
@@ -53,5 +48,3 @@ from (values
 ) as v (n, asset_type, status, title, description, price, currency, tech_stack,
   category, live_url, hosting, traffic, revenue, platform, downloads, registrar, expires_on)
 on conflict (id) do nothing;
-
-commit;

@@ -236,6 +236,10 @@ export const en: Dictionary = {
     total: "Total:",
     registered: "Registered",
     listings: "Listings",
+    searchPlaceholder: "Title or seller",
+    pages: "Pages",
+    previous: "Previous",
+    next: "Next",
   },
   notFound: {
     title: "Page not found",

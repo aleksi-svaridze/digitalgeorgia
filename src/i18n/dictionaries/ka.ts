@@ -243,6 +243,10 @@ export const ka = {
     total: "სულ:",
     registered: "რეგისტრაცია",
     listings: "განცხადებები",
+    searchPlaceholder: "სათაური ან გამყიდველი",
+    pages: "გვერდები",
+    previous: "წინა",
+    next: "შემდეგი",
   },
   notFound: {
     title: "გვერდი ვერ მოიძებნა",

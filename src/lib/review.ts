@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getUserId } from "@/lib/auth";
+import { LISTING_STATUSES, type AssetType, type ListingStatus } from "@/lib/constants";
+import { likePattern, quoted } from "@/lib/like";
 import { toListing, type SavedListing } from "@/lib/my-listings";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,17 +45,51 @@ export async function getPendingCount() {
   return count ?? 0;
 }
 
-/** Everyone's listings, newest first. RLS returns unpublished ones only to admins. */
-export async function getAllListings() {
+const PAGE_SIZE = 20;
+
+export type AdminFilters = { q: string; type?: AssetType; status?: ListingStatus; page: number };
+
+/**
+ * One page of everyone's listings, newest first, with the number of listings in each status.
+ * RLS returns unpublished ones only to admins.
+ */
+export async function getAllListings({ q, type, status, page }: AdminFilters) {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("listings")
-    .select("*, seller:profiles!listings_seller_id_fkey(name)")
+  let search: string | undefined;
+  if (q) {
+    // shortcut: finds listings of at most 100 sellers with a matching name; search in the database when names repeat more.
+    const { data, error } = await supabase.from("profiles").select("id").ilike("name", likePattern(q)).limit(100);
+    if (error) throw new Error(`Searching sellers failed: ${error.message}`);
+    search = [`title.ilike.${quoted(likePattern(q))}`, ...data.map(({ id }) => `seller_id.eq.${id}`)].join(",");
+  }
+
+  const counted = await Promise.all(
+    LISTING_STATUSES.map(async (item) => {
+      let query = supabase.from("listings").select("id", { count: "exact", head: true }).eq("status", item);
+      if (type) query = query.eq("asset_type", type);
+      if (search) query = query.or(search);
+      const { count, error } = await query;
+      if (error) throw new Error(`Counting listings failed: ${error.message}`);
+      return [item, count ?? 0] as const;
+    }),
+  );
+  const counts = Object.fromEntries(counted) as Record<ListingStatus, number>;
+  const total = status ? counts[status] : counted.reduce((sum, [, count]) => sum + count, 0);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // An old link may name a page that no longer exists.
+  const current = Math.min(page, pages);
+
+  let query = supabase.from("listings").select("*, seller:profiles!listings_seller_id_fkey(name)");
+  if (type) query = query.eq("asset_type", type);
+  if (status) query = query.eq("status", status);
+  if (search) query = query.or(search);
+  const { data, error } = await query
     .order("created_at", { ascending: false })
-    // shortcut: only the newest 500 are shown and counted; add pages when there are more.
-    .limit(500);
+    // Listings created at the same moment must not repeat on or skip between pages.
+    .order("id")
+    .range((current - 1) * PAGE_SIZE, current * PAGE_SIZE - 1);
   if (error) throw new Error(`Loading all listings failed: ${error.message}`);
-  return data.map((row) => toListing<PendingListing>(row));
+  return { listings: data.map((row) => toListing<PendingListing>(row)), counts, page: current, pages };
 }
 
 type User = { id: string; name: string; created_at: string; listings: { count: number }[] };

@@ -236,6 +236,10 @@ export const ru: Dictionary = {
     total: "Всего:",
     registered: "Регистрация",
     listings: "Объявления",
+    searchPlaceholder: "Название или продавец",
+    pages: "Страницы",
+    previous: "Назад",
+    next: "Вперёд",
   },
   notFound: {
     title: "Страница не найдена",

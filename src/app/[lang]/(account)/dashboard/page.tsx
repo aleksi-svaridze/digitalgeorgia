@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ListingMenu } from "@/components/ListingMenu";
 import { ListingRow } from "@/components/ListingRow";
-import { parseStatus, StatusTabs } from "@/components/StatusTabs";
+import { countStatuses, parseStatus, StatusTabs } from "@/components/StatusTabs";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getI18n, pageMetadata } from "@/i18n/server";
@@ -45,7 +45,11 @@ async function MyListings({ searchParams }: Pick<Props, "searchParams">) {
   const shown = listings.filter((listing) => !status || listing.status === status);
   return (
     <>
-      <StatusTabs path="/dashboard" listings={listings} active={status} />
+      <StatusTabs
+        link={(item) => (item ? `/dashboard?status=${item}` : "/dashboard")}
+        counts={countStatuses(listings)}
+        active={status}
+      />
       {shown.length === 0 && <p className="py-10 text-muted-foreground">{t.catalogue.none}</p>}
       <ul className="divide-y">
         {shown.map((listing) => (
