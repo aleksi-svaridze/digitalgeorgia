@@ -9,7 +9,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { getI18n, pageMetadata } from "@/i18n/server";
 import { getPublicListings } from "@/lib/listings";
 import { filterListings, parseFilters } from "@/lib/search";
-import { ListingFilters } from "./ListingFilters";
+import { CategoryNav, ListingFilters } from "./ListingFilters";
 
 export async function generateMetadata(): Promise<Metadata> {
   const i18n = await getI18n();
@@ -23,31 +23,34 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]/listings">, "se
   const listings = filterListings(all, filters, t.labels);
 
   return (
-    <>
-      {/* The key resets the form fields when the filters change through a link. */}
-      <ListingFilters key={JSON.stringify(filters)} filters={filters} />
-      <p className="mt-8 mb-4 text-muted-foreground" role="status">
-        {t.catalogue.found} {listings.length}
-      </p>
-      {listings.length > 0 ? (
-        <ListingGrid listings={listings} />
-      ) : (
-        <Empty className="bg-muted py-16">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <SearchXIcon />
-            </EmptyMedia>
-            <EmptyTitle className="text-lg">{all.length > 0 ? t.catalogue.emptyTitle : t.catalogue.none}</EmptyTitle>
-            {all.length > 0 && <EmptyDescription>{t.catalogue.emptyText}</EmptyDescription>}
-          </EmptyHeader>
-          <EmptyContent>
-            <Link href={href(all.length > 0 ? "/listings" : "/dashboard/listings/new")} className={buttonVariants()}>
-              {all.length > 0 ? t.catalogue.clear : t.header.addLong}
-            </Link>
-          </EmptyContent>
-        </Empty>
-      )}
-    </>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+      <CategoryNav filters={filters} />
+      <div className="min-w-0">
+        {/* The key resets the form fields when the filters change through a link. */}
+        <ListingFilters key={JSON.stringify(filters)} filters={filters} />
+        <p className="mt-8 mb-4 text-muted-foreground" role="status">
+          {t.catalogue.found} {listings.length}
+        </p>
+        {listings.length > 0 ? (
+          <ListingGrid listings={listings} className="lg:grid-cols-2 xl:grid-cols-3" />
+        ) : (
+          <Empty className="bg-muted py-16">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <SearchXIcon />
+              </EmptyMedia>
+              <EmptyTitle className="text-lg">{all.length > 0 ? t.catalogue.emptyTitle : t.catalogue.none}</EmptyTitle>
+              {all.length > 0 && <EmptyDescription>{t.catalogue.emptyText}</EmptyDescription>}
+            </EmptyHeader>
+            <EmptyContent>
+              <Link href={href(all.length > 0 ? "/listings" : "/dashboard/listings/new")} className={buttonVariants()}>
+                {all.length > 0 ? t.catalogue.clear : t.header.addLong}
+              </Link>
+            </EmptyContent>
+          </Empty>
+        )}
+      </div>
+    </div>
   );
 }
 

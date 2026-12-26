@@ -56,6 +56,8 @@ export const en: Dictionary = {
   settings: {
     name: "Name",
     nameHint: "Others see this name on your listings and in messages.",
+    emailHint: "Other users cannot see your email.",
+    registered: "Registered on",
     save: "Save",
     saved: "Saved.",
   },

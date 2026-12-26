@@ -2,6 +2,7 @@
 
 import { MenuIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
+import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, use, useState } from "react";
 import { AccountMenu } from "@/components/AccountMenu";
 import { Container } from "@/components/Container";
@@ -51,11 +52,15 @@ export function SiteHeader({ locale, t, menu, sections, account, unread }: Props
         <div className="max-sm:hidden">
           <ThemeToggle label={t.theme} />
         </div>
-        <Link href={href("/dashboard/listings/new")} className={cn(buttonVariants(), "ml-1 hidden sm:inline-flex")}>
-          <PlusIcon />
-          {/* Narrow laptops have no room for the word beside the five sections. */}
-          <span className="lg:max-xl:sr-only">{t.add}</span>
-        </Link>
+        <Suspense>
+          <OutsideAccount>
+            <Link href={href("/dashboard/listings/new")} className={cn(buttonVariants(), "ml-1 hidden sm:inline-flex")}>
+              <PlusIcon />
+              {/* Narrow laptops have no room for the word beside the five sections. */}
+              <span className="lg:max-xl:sr-only">{t.add}</span>
+            </Link>
+          </OutsideAccount>
+        </Suspense>
         <Suspense fallback={<span className="ml-1 size-10" />}>
           <AccountButton
             account={account}
@@ -94,10 +99,14 @@ export function SiteHeader({ locale, t, menu, sections, account, unread }: Props
                   guest={<Link href={href("/login")} onClick={close} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-4")}>{t.login}</Link>}
                 />
               </Suspense>
-              <Link href={href("/dashboard/listings/new")} onClick={close} className={cn(buttonVariants({ size: "lg" }), "mt-2 px-3")}>
-                <PlusIcon />
-                {t.addLong}
-              </Link>
+              <Suspense>
+                <OutsideAccount>
+                  <Link href={href("/dashboard/listings/new")} onClick={close} className={cn(buttonVariants({ size: "lg" }), "mt-2 px-3")}>
+                    <PlusIcon />
+                    {t.addLong}
+                  </Link>
+                </OutsideAccount>
+              </Suspense>
               <div className="mt-2 sm:hidden">
                 <ThemeToggle label={t.theme} />
               </div>
@@ -107,6 +116,11 @@ export function SiteHeader({ locale, t, menu, sections, account, unread }: Props
       </Container>
     </header>
   );
+}
+
+/** Hides the add button on the personal pages: the list of own listings has one already. */
+function OutsideAccount({ children }: { children: React.ReactNode }) {
+  return useSelectedLayoutSegment() === "(account)" ? null : children;
 }
 
 type AccountButtonProps = { account: Promise<Account | null>; guest: React.ReactNode; render?: (account: Account) => React.ReactNode };

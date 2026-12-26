@@ -56,6 +56,8 @@ export const de: Dictionary = {
   settings: {
     name: "Name",
     nameHint: "Andere sehen diesen Namen in Ihren Anzeigen und Nachrichten.",
+    emailHint: "Andere Nutzer sehen Ihre E-Mail-Adresse nicht.",
+    registered: "Registriert am",
     save: "Speichern",
     saved: "Gespeichert.",
   },

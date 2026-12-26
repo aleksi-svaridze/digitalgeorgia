@@ -238,16 +238,18 @@ export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 37
             {[12, 21, 30].map((cx) => (
               <circle key={cx} cx={cx} cy="13" r="2.5" fill={LINE} />
             ))}
-            <text x="44" y="17" fontSize="10" fontWeight="700" fill={colors.accent}>
-              {name}
-            </text>
+            {/* Its own viewport cuts a long name off before the menu lines; the same below. */}
+            <svg width="188" height="26">
+              <text x="44" y="17" fontSize="10" fontWeight="700" fill={colors.accent}>
+                {name}
+              </text>
+            </svg>
             {[196, 218, 240].map((x) => line(x, 11, 14, LINE, 4))}
             <svg y="26" width="264" height="150">{website(colors)}</svg>
           </svg>
         </>
       ) : symbol ? (
         <>
-          {/* Its own viewport cuts a long name off before the drawing. */}
           <svg width="152" height="200">
             <text x="20" y="104" fontSize="17" fontWeight="700" fill={colors.accent}>
               {name}
@@ -258,9 +260,11 @@ export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 37
         </>
       ) : (
         <>
-          <text x="24" y="104" fontSize="22" fontWeight="700" fill={colors.accent}>
-            {name}
-          </text>
+          <svg width="166" height="200">
+            <text x="24" y="104" fontSize="22" fontWeight="700" fill={colors.accent}>
+              {name}
+            </text>
+          </svg>
           {line(24, 116, 64, "#fff", 6)}
           {line(24, 128, 44, "#fff", 6)}
           <rect x="178" y="22" width="104" height="186" rx="15" fill={colors.accent} opacity=".2" />
