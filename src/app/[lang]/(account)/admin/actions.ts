@@ -40,3 +40,14 @@ export async function reviewListing(id: string, updatedAt: string, _: ReviewStat
   updateTag(LISTINGS_TAG);
   return data.length ? {} : { error: "changed" };
 }
+
+/** Blocks or unblocks a user. The database refuses anyone but admins, and never blocks an admin. */
+export async function setBlocked(target: string, blocked: boolean): Promise<{ error?: "failed" }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("set_blocked", { target, blocked });
+  if (error) console.error("Blocking a user failed:", error.code, error.message);
+  if (data !== true) return { error: "failed" };
+  // Their listings leave the public pages, or come back.
+  updateTag(LISTINGS_TAG);
+  return {};
+}

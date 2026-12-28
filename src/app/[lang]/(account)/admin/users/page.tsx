@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BlockButton } from "@/components/BlockButton";
+import { Badge } from "@/components/ui/badge";
 import { getI18n, pageMetadata } from "@/i18n/server";
+import { getUserId } from "@/lib/auth";
 import { getUsers, requireAdmin } from "@/lib/review";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Users() {
   await requireAdmin();
   const { t, formatDate, formatNumber } = await getI18n();
-  const { users, total } = await getUsers();
+  const [{ users, total, blocked }, adminId] = await Promise.all([getUsers(), getUserId()]);
 
   return (
     <>
@@ -23,14 +26,21 @@ async function Users() {
               <th scope="col" className="py-3 pr-4 font-medium">{t.auth.name}</th>
               <th scope="col" className="py-3 pr-4 font-medium">{t.admin.registered}</th>
               <th scope="col" className="py-3 text-right font-medium">{t.admin.listings}</th>
+              <th scope="col" className="py-3 pl-4"><span className="sr-only">{t.admin.block}</span></th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {users.map(({ id, name, created_at, listings }) => (
               <tr key={id}>
-                <td className="py-3 pr-4 font-medium wrap-anywhere">{name}</td>
+                <td className="py-3 pr-4 font-medium wrap-anywhere">
+                  {name}
+                  {blocked.has(id) && <Badge variant="destructive" className="ml-2">{t.admin.blocked}</Badge>}
+                </td>
                 <td className="py-3 pr-4">{formatDate(created_at)}</td>
                 <td className="py-3 text-right tabular-nums">{formatNumber(listings[0]?.count ?? 0)}</td>
+                <td className="py-2 pl-4 text-right">
+                  {id !== adminId && <BlockButton id={id} name={name} blocked={blocked.has(id)} t={t.admin} failed={t.form.failed} />}
+                </td>
               </tr>
             ))}
           </tbody>

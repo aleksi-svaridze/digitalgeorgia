@@ -52,6 +52,7 @@ export const de: Dictionary = {
     users: "Benutzer",
     statusFilter: "Statusfilter",
     logout: "Abmelden",
+    blocked: "Ihr Konto ist gesperrt. Sie können keine Anzeigen aufgeben oder ändern und keine Nachrichten senden. Ihre Anzeigen sind auf der Website nicht sichtbar.",
   },
   settings: {
     name: "Name",
@@ -240,6 +241,10 @@ export const de: Dictionary = {
     pages: "Seiten",
     previous: "Zurück",
     next: "Weiter",
+    block: "Sperren",
+    unblock: "Entsperren",
+    blocked: "Gesperrt",
+    blockConfirm: "Diesen Nutzer sperren? Seine Anzeigen werden auf der Website ausgeblendet. Sie können ihn jederzeit entsperren.",
   },
   notFound: {
     title: "Seite nicht gefunden",

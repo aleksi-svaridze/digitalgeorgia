@@ -92,18 +92,31 @@ export async function getAllListings({ q, type, status, page }: AdminFilters) {
   return { listings: data.map((row) => toListing<PendingListing>(row)), counts, page: current, pages };
 }
 
+/** Whether the signed-in user is blocked, for the note on their pages. The database enforces the block itself. */
+export async function isBlocked() {
+  if (!(await getUserId())) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("is_blocked");
+  if (error) console.error("Checking the block failed:", error.code, error.message);
+  return data === true;
+}
+
 type User = { id: string; name: string; created_at: string; listings: { count: number }[] };
 
-/** The newest accounts and the number of all accounts. */
+/** The newest accounts, the number of all accounts and the ids of the blocked ones. */
 export async function getUsers() {
   const supabase = await createClient();
-  const { data, count, error } = await supabase
-    .from("profiles")
-    .select("id, name, created_at, listings(count)", { count: "exact" })
-    .order("created_at", { ascending: false })
-    // shortcut: only the newest 200 are shown; add pages or a search when there are more.
-    .limit(200)
-    .overrideTypes<User[], { merge: false }>();
+  const [{ data, count, error }, blocked] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, name, created_at, listings(count)", { count: "exact" })
+      .order("created_at", { ascending: false })
+      // shortcut: only the newest 200 are shown; add pages or a search when there are more.
+      .limit(200)
+      .overrideTypes<User[], { merge: false }>(),
+    supabase.rpc("blocked_users"),
+  ]);
   if (error) throw new Error(`Loading users failed: ${error.message}`);
-  return { users: data, total: count ?? data.length };
+  if (blocked.error) throw new Error(`Loading blocked users failed: ${blocked.error.message}`);
+  return { users: data, total: count ?? data.length, blocked: new Set<string>(blocked.data) };
 }

@@ -52,6 +52,7 @@ export const en: Dictionary = {
     users: "Users",
     statusFilter: "Status filter",
     logout: "Log out",
+    blocked: "Your account is blocked. You cannot add or change listings or send messages, and your listings are hidden from the site.",
   },
   settings: {
     name: "Name",
@@ -240,6 +241,10 @@ export const en: Dictionary = {
     pages: "Pages",
     previous: "Previous",
     next: "Next",
+    block: "Block",
+    unblock: "Unblock",
+    blocked: "Blocked",
+    blockConfirm: "Block this user? Their listings will be hidden from the site. You can unblock them at any time.",
   },
   notFound: {
     title: "Page not found",
