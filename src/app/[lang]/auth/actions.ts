@@ -15,6 +15,7 @@ const MIN_PASSWORD = 8;
 
 /**
  * Where Supabase sends the browser back after Google or the confirmation email.
+ * The email templates in supabase/templates pick their language by this exact address: change both together.
  * Built from SITE_URL, never from request headers, so a forged Host cannot send the one-time code elsewhere.
  */
 function callbackUrl(form: FormData, next?: string) {

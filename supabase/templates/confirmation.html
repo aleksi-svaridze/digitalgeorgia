@@ -1,0 +1,45 @@
+{{/* The language is read from the return address that the site sends along. Anything unknown gets Georgian. */ -}}
+{{ $lang := "ka" -}}
+{{ $title := "დაადასტურეთ ელფოსტა" -}}
+{{ $text := "Digital Georgia-ზე ამ მისამართით დარეგისტრირდით. ანგარიშის გასააქტიურებლად დაადასტურეთ ელფოსტა." -}}
+{{ $button := "ელფოსტის დადასტურება" -}}
+{{ $expiry := "ბმული ერთი საათი მოქმედებს." -}}
+{{ $ignore := "თუ თქვენ არ დარეგისტრირებულხართ, ეს წერილი უბრალოდ დააიგნორეთ." -}}
+{{ if eq .RedirectTo (print .SiteURL "/en/auth/callback") -}}
+  {{ $lang = "en" -}}
+  {{ $title = "Confirm your email" -}}
+  {{ $text = "You signed up for Digital Georgia with this address. Confirm your email to activate your account." -}}
+  {{ $button = "Confirm email" -}}
+  {{ $expiry = "The link works for one hour." -}}
+  {{ $ignore = "If you did not sign up, you can ignore this email." -}}
+{{ else if eq .RedirectTo (print .SiteURL "/de/auth/callback") -}}
+  {{ $lang = "de" -}}
+  {{ $title = "Bestätigen Sie Ihre E-Mail-Adresse" -}}
+  {{ $text = "Sie haben sich mit dieser Adresse bei Digital Georgia registriert. Bestätigen Sie Ihre E-Mail-Adresse, um Ihr Konto zu aktivieren." -}}
+  {{ $button = "E-Mail bestätigen" -}}
+  {{ $expiry = "Der Link ist eine Stunde lang gültig." -}}
+  {{ $ignore = "Wenn Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren." -}}
+{{ else if eq .RedirectTo (print .SiteURL "/ru/auth/callback") -}}
+  {{ $lang = "ru" -}}
+  {{ $title = "Подтвердите почту" -}}
+  {{ $text = "Вы зарегистрировались на Digital Georgia с этим адресом. Подтвердите почту, чтобы активировать аккаунт." -}}
+  {{ $button = "Подтвердить почту" -}}
+  {{ $expiry = "Ссылка действует один час." -}}
+  {{ $ignore = "Если вы не регистрировались, просто проигнорируйте это письмо." -}}
+{{ end -}}
+<!doctype html>
+<html lang="{{ $lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:24px 16px;background:#f7f4f4;color:#24131a;font-family:'Noto Sans Georgian',Arial,sans-serif;font-size:16px;line-height:1.5">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e8dfe1;border-radius:12px">
+<tr><td style="padding:32px 28px">
+<p style="margin:0 0 24px;font-weight:bold;color:#7c1d3b">Digital Georgia</p>
+<h1 style="margin:0 0 12px;font-size:24px;line-height:1.3">{{ $title }}</h1>
+<p style="margin:0 0 24px">{{ $text }}</p>
+<p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;background:#7c1d3b;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none">{{ $button }}</a></p>
+<p style="margin:0 0 8px;font-size:14px;color:#6d5a61">{{ $expiry }}</p>
+<p style="margin:0;font-size:14px;color:#6d5a61">{{ $ignore }}</p>
+</td></tr>
+</table>
+</body>
+</html>

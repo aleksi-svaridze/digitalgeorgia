@@ -1,0 +1,45 @@
+{{/* The language is read from the return address that the site sends along. Anything unknown gets Georgian. */ -}}
+{{ $lang := "ka" -}}
+{{ $title := "პაროლის აღდგენა" -}}
+{{ $text := "მივიღეთ მოთხოვნა, რომ თქვენი ანგარიშის პაროლი შეიცვალოს. დააჭირეთ ღილაკს და აირჩიეთ ახალი პაროლი." -}}
+{{ $button := "ახალი პაროლის არჩევა" -}}
+{{ $expiry := "ბმული ერთი საათი მოქმედებს. გახსენით იმავე ბრაუზერში, საიდანაც მოითხოვეთ." -}}
+{{ $ignore := "თუ თქვენ არ მოგითხოვიათ, ეს წერილი უბრალოდ დააიგნორეთ: პაროლი არ შეიცვლება." -}}
+{{ if eq .RedirectTo (print .SiteURL "/en/auth/callback?next=%2Fen%2Freset-password") -}}
+  {{ $lang = "en" -}}
+  {{ $title = "Reset your password" -}}
+  {{ $text = "We received a request to change the password of your account. Press the button and choose a new one." -}}
+  {{ $button = "Choose a new password" -}}
+  {{ $expiry = "The link works for one hour. Open it in the same browser you requested it from." -}}
+  {{ $ignore = "If you did not request this, you can ignore this email: your password will not change." -}}
+{{ else if eq .RedirectTo (print .SiteURL "/de/auth/callback?next=%2Fde%2Freset-password") -}}
+  {{ $lang = "de" -}}
+  {{ $title = "Passwort zurücksetzen" -}}
+  {{ $text = "Wir haben eine Anfrage erhalten, das Passwort Ihres Kontos zu ändern. Klicken Sie auf die Schaltfläche und wählen Sie ein neues." -}}
+  {{ $button = "Neues Passwort wählen" -}}
+  {{ $expiry = "Der Link ist eine Stunde lang gültig. Öffnen Sie ihn in dem Browser, in dem Sie ihn angefordert haben." -}}
+  {{ $ignore = "Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren: Ihr Passwort bleibt unverändert." -}}
+{{ else if eq .RedirectTo (print .SiteURL "/ru/auth/callback?next=%2Fru%2Freset-password") -}}
+  {{ $lang = "ru" -}}
+  {{ $title = "Восстановление пароля" -}}
+  {{ $text = "Мы получили запрос на смену пароля вашего аккаунта. Нажмите кнопку и выберите новый пароль." -}}
+  {{ $button = "Выбрать новый пароль" -}}
+  {{ $expiry = "Ссылка действует один час. Откройте её в том же браузере, в котором запросили." -}}
+  {{ $ignore = "Если вы этого не запрашивали, просто проигнорируйте письмо: пароль не изменится." -}}
+{{ end -}}
+<!doctype html>
+<html lang="{{ $lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:24px 16px;background:#f7f4f4;color:#24131a;font-family:'Noto Sans Georgian',Arial,sans-serif;font-size:16px;line-height:1.5">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e8dfe1;border-radius:12px">
+<tr><td style="padding:32px 28px">
+<p style="margin:0 0 24px;font-weight:bold;color:#7c1d3b">Digital Georgia</p>
+<h1 style="margin:0 0 12px;font-size:24px;line-height:1.3">{{ $title }}</h1>
+<p style="margin:0 0 24px">{{ $text }}</p>
+<p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;background:#7c1d3b;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none">{{ $button }}</a></p>
+<p style="margin:0 0 8px;font-size:14px;color:#6d5a61">{{ $expiry }}</p>
+<p style="margin:0;font-size:14px;color:#6d5a61">{{ $ignore }}</p>
+</td></tr>
+</table>
+</body>
+</html>

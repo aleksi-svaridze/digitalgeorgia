@@ -286,13 +286,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The live project gets these by hand: Supabase dashboard, Authentication, Emails, Templates.
+      // Subjects may have at most 255 characters. 34 is the length of "https://www.digitalgeorgia.shop/en": change it with the domain.
+      "template": {
+        "confirmation": {
+          "subject": "{{$s:=print .SiteURL `/`}}{{$l:=printf `%.34s` .RedirectTo}}{{if eq $l (print $s `en`)}}Confirm your email{{else if eq $l (print $s `de`)}}Bestätigen Sie Ihre E-Mail{{else if eq $l (print $s `ru`)}}Подтвердите почту{{else}}დაადასტურეთ ელფოსტა{{end}}",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "{{$s:=print .SiteURL `/`}}{{$l:=printf `%.34s` .RedirectTo}}{{if eq $l (print $s `en`)}}Reset your password{{else if eq $l (print $s `de`)}}Passwort zurücksetzen{{else if eq $l (print $s `ru`)}}Восстановление пароля{{else}}პაროლის აღდგენა{{end}}",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
