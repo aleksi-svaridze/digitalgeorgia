@@ -20,7 +20,12 @@ export default async function LoginPage() {
           <CardContent className="px-6 sm:px-8">
             <h1 className="text-2xl font-bold">{t.auth.login}</h1>
             <AuthForm mode="login" locale={locale} t={t.auth} />
-            <p className="mt-6 text-muted-foreground">
+            <p className="mt-6">
+              <Link href={href("/forgot-password")} className="font-medium text-primary underline-offset-4 hover:underline">
+                {t.auth.forgot}
+              </Link>
+            </p>
+            <p className="mt-3 text-muted-foreground">
               {t.auth.noAccount}{" "}
               <Link href={href("/register")} className="font-medium text-primary underline-offset-4 hover:underline">
                 {t.auth.toRegister}

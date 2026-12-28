@@ -3,12 +3,12 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { localePath } from "@/i18n/config";
-import { safeNext } from "@/lib/auth";
+import { RESET_PATH, safeNext } from "@/lib/auth";
 import { field, localeOf } from "@/lib/form";
 import { isRateLimited } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthError = "invalid" | "unconfirmed" | "weak" | "email" | "rate" | "blocked" | "failed";
+export type AuthError = "invalid" | "unconfirmed" | "weak" | "email" | "rate" | "blocked" | "failed" | "same" | "expired";
 export type AuthState = { error?: AuthError; sent?: boolean; name?: string; email?: string };
 
 const MIN_PASSWORD = 8;
@@ -26,7 +26,7 @@ function callbackUrl(form: FormData, next?: string) {
 }
 
 /** Limits each visitor's address. Vercel sets x-real-ip itself; another host must do the same, or clients could forge it. */
-async function isBlocked(action: "signIn" | "signUp") {
+async function isBlocked(action: "signIn" | "signUp" | "reset") {
   const list = await headers();
   const ip = list.get("x-real-ip") ?? list.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   return isRateLimited(`${action}:${ip}`);
@@ -40,6 +40,10 @@ function errorOf(code: string | undefined): AuthError {
       return "unconfirmed";
     case "weak_password":
       return "weak";
+    case "same_password":
+      return "same";
+    case "session_not_found":
+      return "expired";
     case "email_address_invalid":
       return "email";
     case "over_email_send_rate_limit":
@@ -82,6 +86,37 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (error) return { email, error: errorOf(error.code) };
 
   redirect(safeNext(field(form, "next")) ?? localePath(localeOf(form), "/dashboard"));
+}
+
+/** Emails a link that signs the user in and opens the new password page. */
+export async function requestPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = field(form, "email").trim();
+  if (await isBlocked("reset")) return { email, error: "blocked" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: callbackUrl(form, localePath(localeOf(form), RESET_PATH)),
+  });
+  // Shown as sent even on an error: Supabase's limits differ for registered addresses, which would reveal who has an account.
+  if (error) console.error("Sending a password reset failed:", error.code, error.message);
+  return { sent: true, email };
+}
+
+/** Sets a new password for the signed-in user, who normally comes from the reset email. */
+export async function updatePassword(_: AuthState, form: FormData): Promise<AuthState> {
+  const password = field(form, "password");
+  if (password.length < MIN_PASSWORD) return { error: "weak" };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "expired" };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: errorOf(error.code) };
+
+  // Whoever knew the old password must not stay signed in elsewhere.
+  const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+  if (signOutError) console.error("Signing out other devices failed:", signOutError.code, signOutError.message);
+  redirect(localePath(localeOf(form), "/dashboard"));
 }
 
 export async function signInWithGoogle(form: FormData) {

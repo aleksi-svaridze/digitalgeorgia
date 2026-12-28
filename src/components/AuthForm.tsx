@@ -16,17 +16,7 @@ export function AuthForm({ mode, locale, t }: Props) {
   const [state, action, pending] = useActionState<AuthState, FormData>(mode === "login" ? signIn : signUp, {});
   const title = mode === "login" ? t.login : t.register;
 
-  if (state.sent) {
-    return (
-      <div role="status" className="mt-6 grid gap-3">
-        <MailCheckIcon className="size-8 text-primary" aria-hidden />
-        <h2 className="text-lg font-semibold">{t.sentTitle}</h2>
-        <p className="leading-relaxed text-muted-foreground">
-          {t.sent} <strong className="font-medium break-all text-foreground">{state.email}</strong>
-        </p>
-      </div>
-    );
-  }
+  if (state.sent) return <SentNote title={t.sentTitle} text={t.sent} email={state.email} />;
 
   return (
     <div className="mt-6 grid gap-5">
@@ -73,6 +63,18 @@ export function AuthForm({ mode, locale, t }: Props) {
   );
 }
 
+export function SentNote({ title, text, email }: { title: string; text: string; email?: string }) {
+  return (
+    <div role="status" className="mt-6 grid gap-3">
+      <MailCheckIcon className="size-8 text-primary" aria-hidden />
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="leading-relaxed text-muted-foreground">
+        {text} <strong className="font-medium break-all text-foreground">{email}</strong>
+      </p>
+    </div>
+  );
+}
+
 /** The language and the page to return to after login, which the proxy put in the address. */
 function Hidden({ locale }: { locale: Locale }) {
   return (
@@ -91,9 +93,9 @@ function NextInput() {
 }
 
 /** The action's error, or the one the callback put in the address. */
-function ErrorMessage({ error, t }: { error?: AuthError; t: Dictionary["auth"] }) {
+export function ErrorMessage({ error, t }: { error?: AuthError; t: Dictionary["auth"] }) {
   const fromUrl = useSearchParams().get("error");
-  const key = error ?? (fromUrl === "link" || fromUrl === "failed" ? fromUrl : undefined);
+  const key = error ?? (fromUrl === "link" || fromUrl === "failed" || fromUrl === "expired" ? fromUrl : undefined);
   if (!key) return null;
   return (
     <p role="alert" className="rounded-lg bg-destructive/10 px-4 py-3 text-sm leading-relaxed text-destructive">

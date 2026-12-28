@@ -2,6 +2,9 @@ import { io } from "next/cache";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
+/** The page for choosing a new password, opened from the reset email. */
+export const RESET_PATH = "/reset-password";
+
 /** The signed-in user's verified token content, or undefined. getClaims checks the token instead of trusting the cookie. */
 export const getClaims = cache(async () => {
   // Supabase compares the session's expiry with the clock, which is not allowed while prerendering.
