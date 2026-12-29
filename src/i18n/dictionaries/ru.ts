@@ -3,6 +3,7 @@ import type { Dictionary } from "./ka";
 export const ru: Dictionary = {
   site: {
     description: "Маркетплейс сайтов и мобильных приложений из Грузии",
+    testMode: "Сайт работает в тестовом режиме",
   },
   labels: {
     categories: {

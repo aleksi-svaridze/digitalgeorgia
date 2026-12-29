@@ -3,6 +3,7 @@ import type { Dictionary } from "./ka";
 export const de: Dictionary = {
   site: {
     description: "Marktplatz für Websites und mobile Apps aus Georgien",
+    testMode: "Diese Website ist im Testbetrieb",
   },
   labels: {
     categories: {

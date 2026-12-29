@@ -43,6 +43,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        {/* Remove at the launch, together with the robots line above. */}
+        <p role="note" className="bg-primary px-4 py-1.5 text-center text-sm font-medium text-primary-foreground">{t.site.testMode}</p>
         {/* Not awaited: the header streams in the account button, the rest of the page does not wait. */}
         <SiteHeader locale={locale} t={t.header} menu={t.account} sections={t.labels.sections} account={getAccount()} unread={getUnreadCount()} />
         <main className="flex-1">{children}</main>

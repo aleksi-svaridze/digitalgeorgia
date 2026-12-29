@@ -3,6 +3,7 @@ import type { Dictionary } from "./ka";
 export const en: Dictionary = {
   site: {
     description: "A marketplace for websites and mobile apps made in Georgia",
+    testMode: "This site is in test mode",
   },
   labels: {
     categories: {

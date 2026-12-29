@@ -5,6 +5,7 @@ import type { Sort } from "@/lib/search";
 export const ka = {
   site: {
     description: "ქართული ვებსაიტებისა და მობილური აპლიკაციების მარკეტპლეისი",
+    testMode: "საიტი სატესტო რეჟიმშია",
   },
   labels: {
     categories: {
