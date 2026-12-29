@@ -60,7 +60,8 @@ export async function getAllListings({ q, type, status, page }: AdminFilters) {
     // shortcut: finds listings of at most 100 sellers with a matching name; search in the database when names repeat more.
     const { data, error } = await supabase.from("profiles").select("id").ilike("name", likePattern(q)).limit(100);
     if (error) throw new Error(`Searching sellers failed: ${error.message}`);
-    search = [`title.ilike.${quoted(likePattern(q))}`, ...data.map(({ id }) => `seller_id.eq.${id}`)].join(",");
+    const titles = ["title", "translations->en->>title", "translations->de->>title", "translations->ru->>title"];
+    search = [...titles.map((title) => `${title}.ilike.${quoted(likePattern(q))}`), ...data.map(({ id }) => `seller_id.eq.${id}`)].join(",");
   }
 
   const counted = await Promise.all(

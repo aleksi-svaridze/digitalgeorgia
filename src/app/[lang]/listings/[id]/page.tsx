@@ -29,8 +29,9 @@ export const generateStaticParams = getPublicListingParams;
 export async function generateMetadata({ params }: PageProps<"/[lang]/listings/[id]">): Promise<Metadata> {
   const { id } = await params;
   const i18n = await getI18n();
-  const listing = await getPublicListing(id);
-  if (!listing) return { title: i18n.t.notFound.listing };
+  const stored = await getPublicListing(id);
+  if (!stored) return { title: i18n.t.notFound.listing };
+  const listing = i18n.localize(stored);
   return {
     ...pageMetadata(i18n, `/listings/${id}`, listing.title),
     description: listing.description.split("\n")[0],
@@ -39,9 +40,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/listings/[
 
 export default async function ListingPage({ params }: PageProps<"/[lang]/listings/[id]">) {
   const { id } = await params;
-  const { t, href, formatListingPrice, formatDate } = await getI18n();
-  const [listing, publicListings] = await Promise.all([getPublicListing(id), getPublicListings()]);
-  if (!listing) notFound();
+  const { t, href, localize, formatListingPrice, formatDate } = await getI18n();
+  const [stored, publicListings] = await Promise.all([getPublicListing(id), getPublicListings()]);
+  if (!stored) notFound();
+  const listing = localize(stored);
 
   const sold = listing.status === "sold";
   const links = [
@@ -61,7 +63,8 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
 
   const similar = publicListings
     .filter((item) => item.id !== id && item.asset_type === listing.asset_type && item.status === "approved")
-    .slice(0, 3);
+    .slice(0, 3)
+    .map(localize);
 
   return (
     <Container className="py-8">

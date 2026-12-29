@@ -1,3 +1,4 @@
+import { LOCALES } from "../i18n/config.ts";
 import { isOwnImage, MAX_IMAGES } from "./images.ts";
 import { APP_PLATFORMS, ASSET_TYPES, CURRENCIES, WEBSITE_CATEGORIES } from "./constants.ts";
 
@@ -78,10 +79,22 @@ export function parseListing(form: FormData, sellerId: string) {
   const image_paths = [...new Set(form.getAll("image_paths").map(String))];
   check(null, image_paths.length <= MAX_IMAGES && image_paths.every((path) => isOwnImage(path, sellerId)));
 
+  // Every language is required. Georgian goes into the title and description columns.
+  const translations = Object.fromEntries(
+    LOCALES.filter((locale) => locale !== "ka").map((locale) => [
+      locale,
+      {
+        ...(asset_type !== "domain" && { title: text(`title_${locale}`, 120, true) }),
+        description: text(`description_${locale}`, 5000, true),
+      },
+    ]),
+  );
+
   const row = {
     asset_type,
     title,
     description: text("description", 5000, true),
+    translations,
     tech_stack: [...new Set((text("tech_stack", 500) ?? "").split(",").map((item) => item.trim()).filter(Boolean))],
     image_paths,
     price: number("price", true),

@@ -72,8 +72,8 @@ async function Section({ type, listings, className }: { type: AssetType; listing
 }
 
 export default async function HomePage() {
-  const { t, href } = await getI18n();
-  const publicListings = await getPublicListings();
+  const { t, href, localize } = await getI18n();
+  const publicListings = (await getPublicListings()).map(localize);
 
   const available = publicListings.filter(({ status }) => status === "approved");
   const heroListings = available.slice(0, 3);

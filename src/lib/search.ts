@@ -66,6 +66,8 @@ function searchText(listing: Listing, labels: Dictionary["labels"]) {
     [
       listing.title,
       listing.description,
+      // A buyer may search in a language other than the page's.
+      ...Object.values(listing.translations ?? {}).flatMap(({ title, description }) => [title, description]),
       ...listing.tech_stack,
       labels.types[asset_type],
       labels.sections[asset_type],

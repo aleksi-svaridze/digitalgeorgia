@@ -30,7 +30,7 @@ function listHref({ q, type, status, page }: Partial<AdminFilters>) {
 
 async function AllListings({ searchParams }: Pick<Props, "searchParams">) {
   await requireAdmin();
-  const { t, href, formatDate } = await getI18n();
+  const { t, href, localize, formatDate } = await getI18n();
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const type = ASSET_TYPES.find((item) => item === params.type);
@@ -65,7 +65,7 @@ async function AllListings({ searchParams }: Pick<Props, "searchParams">) {
       {listings.length === 0 && <p className="py-10 text-muted-foreground">{q ? t.catalogue.emptyTitle : t.catalogue.none}</p>}
       <ul className="divide-y">
         {listings.map((listing) => (
-          <ListingRow key={listing.id} listing={listing} details={[listing.seller.name, formatDate(listing.created_at)]} />
+          <ListingRow key={listing.id} listing={localize(listing)} details={[listing.seller.name, formatDate(listing.created_at)]} />
         ))}
       </ul>
       {pages > 1 && (

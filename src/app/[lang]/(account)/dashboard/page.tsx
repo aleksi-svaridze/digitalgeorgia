@@ -19,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 type Props = PageProps<"/[lang]/dashboard">;
 
 async function MyListings({ searchParams }: Pick<Props, "searchParams">) {
-  const { locale, t, href } = await getI18n();
-  const listings = await getMyListings(locale);
+  const { locale, t, href, localize } = await getI18n();
+  const listings = (await getMyListings(locale)).map(localize);
   const status = parseStatus((await searchParams).status);
 
   if (listings.length === 0) {

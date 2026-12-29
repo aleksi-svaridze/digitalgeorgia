@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import type { Locale } from "@/i18n/config";
+import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/ka";
 import { ASSET_TYPES, type AssetType } from "@/lib/constants";
 import type { SavedListing } from "@/lib/my-listings";
@@ -132,15 +132,28 @@ export function ListingForm({ listing, locale, t, labels, listingLabels }: Props
 
       <section className="grid gap-5">
         <h2 className="text-xl font-bold">{t.about}</h2>
-        {/* A domain is its own title, asked for above. */}
-        {!isDomain && (
-          <Field id="title" label={t.title}>
-            <Input id="title" name="title" maxLength={120} placeholder={special ? t.titlePlaceholders[special] : t.titlePlaceholder} defaultValue={listing?.title} required />
-          </Field>
-        )}
-        <Field id="description" label={t.description} hint={special ? t.descriptionHints[special] : t.descriptionHint}>
-          <Textarea id="description" name="description" rows={7} maxLength={5000} defaultValue={listing?.description} className="min-h-40" required />
-        </Field>
+        <p className="max-w-prose leading-relaxed text-muted-foreground">
+          {t.allLanguages} {special ? t.descriptionHints[special] : t.descriptionHint}
+        </p>
+        {/* All four stay visible: the browser cannot point at a required field inside a closed tab. */}
+        {LOCALES.map((item) => {
+          const suffix = item === "ka" ? "" : `_${item}`;
+          const text = item === "ka" ? listing : listing?.translations?.[item];
+          return (
+            <fieldset key={item} className="grid gap-4 rounded-xl border p-4 sm:p-5">
+              <legend className="px-2 font-semibold" lang={item}>{LOCALE_NAMES[item]}</legend>
+              {/* A domain is its own title, asked for above. */}
+              {!isDomain && (
+                <Field id={`title${suffix}`} label={t.title}>
+                  <Input id={`title${suffix}`} name={`title${suffix}`} lang={item} maxLength={120} placeholder={item !== locale ? undefined : special ? t.titlePlaceholders[special] : t.titlePlaceholder} defaultValue={text?.title} required />
+                </Field>
+              )}
+              <Field id={`description${suffix}`} label={t.description}>
+                <Textarea id={`description${suffix}`} name={`description${suffix}`} lang={item} rows={5} maxLength={5000} defaultValue={text?.description} className="min-h-32" required />
+              </Field>
+            </fieldset>
+          );
+        })}
         {!isDomain && (
           <Field id="tech_stack" label={t.tech} hint={t.techHint}>
             <Input id="tech_stack" name="tech_stack" maxLength={500} placeholder="Next.js, PostgreSQL" defaultValue={listing?.tech_stack.join(", ")} />

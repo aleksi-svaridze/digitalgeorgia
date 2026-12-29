@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseListing } from "./listing-input.ts";
 
+const translated = {
+  title_en: " Shop EN ", description_en: "en", title_de: "Shop DE", description_de: "de", title_ru: "Shop RU", description_ru: "ru",
+};
 const website = {
+  ...translated,
   asset_type: "website", title: " Shop ", description: "a\r\nb", tech_stack: "Next.js, , Next.js,SQL",
   price: "100", currency: "GEL", monthly_revenue: "", category: "blog", live_url: "https://a.ge",
 };
-const app = { asset_type: "mobile_app", title: "App", description: "x", price: "0", currency: "USD", platform: "ios" };
+const app = { ...translated, asset_type: "mobile_app", title: "App", description: "x", price: "0", currency: "USD", platform: "ios" };
 
 const SELLER = "11111111-1111-4111-8111-111111111111";
 const image = (owner: string, n = 1) => `${owner}/22222222-2222-4222-8222-22222222222${n}.jpg`;
@@ -19,7 +23,11 @@ function parse(values: Record<string, string>) {
 
 test("cleans a website", () => {
   assert.deepEqual(parse(website), {
-    asset_type: "website", title: "Shop", description: "a\nb", tech_stack: ["Next.js", "SQL"], image_paths: [],
+    asset_type: "website", title: "Shop", description: "a\nb",
+    translations: {
+      en: { title: "Shop EN", description: "en" }, de: { title: "Shop DE", description: "de" }, ru: { title: "Shop RU", description: "ru" },
+    },
+    tech_stack: ["Next.js", "SQL"], image_paths: [],
     price: 100, currency: "GEL", monthly_revenue: null,
     category: "blog", live_url: "https://a.ge", hosting: null, monthly_traffic: null,
   });
@@ -32,11 +40,12 @@ test("ignores columns the seller may not set, and fields of the other type", () 
 });
 
 test("reads domains, hosting and services", () => {
-  const base = { description: "x", price: "20", currency: "GEL", monthly_revenue: "5" };
+  const base = { ...translated, description: "x", price: "20", currency: "GEL", monthly_revenue: "5" };
   const domain = { ...base, asset_type: "domain", title: "მაღაზია.გე", expires_on: "2028-02-29" };
   const row = parse(domain);
   assert.equal(row && "expires_on" in row && row.expires_on, "2028-02-29");
   assert.ok(row && !("monthly_revenue" in row));
+  assert.deepEqual(row?.translations, { en: { description: "en" }, de: { description: "de" }, ru: { description: "ru" } });
   for (const change of [
     { title: "https://a.ge" }, { title: "a.ge/x" }, { title: "a" }, { title: "a..ge" }, { title: "my shop.ge" },
     { expires_on: "" }, { expires_on: "2027-02-31" }, { expires_on: "soon" },
@@ -53,7 +62,7 @@ test("counts a line break once", () => {
 
 test("rejects bad values", () => {
   const bad: Record<string, string>[] = [
-    { title: "  " }, { title: "a".repeat(121) }, { price: "" }, { price: "-1" }, { price: "1.5" }, { price: "10000000000" },
+    { title: "  " }, { title_en: "" }, { description_de: " " }, { description_ru: "a".repeat(5001) }, { title_ru: "a".repeat(121) }, { title: "a".repeat(121) }, { price: "" }, { price: "-1" }, { price: "1.5" }, { price: "10000000000" },
     { price: "abc" }, { currency: "EUR" }, { category: "" }, { live_url: "" }, { live_url: "javascript:alert(1)" },
     { live_url: "https://" }, { asset_type: "domain" }, { asset_type: "other" },
   ];

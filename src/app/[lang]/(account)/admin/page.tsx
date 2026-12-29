@@ -8,6 +8,7 @@ import { ListingPreview } from "@/components/ListingPreview";
 import { ReviewForm } from "@/components/ReviewForm";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { LOCALE_NAMES, LOCALES } from "@/i18n/config";
 import { getI18n, pageMetadata } from "@/i18n/server";
 import { getPendingListings, requireAdmin } from "@/lib/review";
 
@@ -88,7 +89,19 @@ async function ReviewQueue() {
                   )}
                 </div>
                 <ListingImages listing={listing} label={t.form.image} className="mt-4" />
-                <p className="mt-4 max-w-prose leading-relaxed whitespace-pre-line">{listing.description}</p>
+                {/* Every language is shown: approving publishes all of them. */}
+                {LOCALES.map((locale) => {
+                  const text = locale === "ka" ? listing : listing.translations?.[locale];
+                  return (
+                    text && (
+                      <section key={locale} lang={locale} className="mt-6 max-w-prose">
+                        <h3 className="text-sm text-muted-foreground">{LOCALE_NAMES[locale]}</h3>
+                        <p className="mt-1 font-semibold">{text.title}</p>
+                        <p className="mt-1 leading-relaxed whitespace-pre-line">{text.description}</p>
+                      </section>
+                    )
+                  );
+                })}
                 <p className="mt-4 text-sm text-muted-foreground">
                   {[...listing.tech_stack, listing.hosting].filter(Boolean).join(", ")}
                 </p>

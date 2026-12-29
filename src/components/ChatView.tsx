@@ -20,7 +20,7 @@ type Props = {
 
 /** The list of conversations with the open one beside it. */
 export async function ChatView({ userId, activeId, children }: Props) {
-  const { t, href, formatTime } = await getI18n();
+  const { t, href, localize, formatTime } = await getI18n();
   const conversations = await getConversations(userId);
 
   if (conversations.length === 0 && !children) {
@@ -43,7 +43,7 @@ export async function ChatView({ userId, activeId, children }: Props) {
     <div className="mt-6 grid h-[75vh] min-h-96 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border md:grid-cols-[300px_minmax(0,1fr)]">
       <nav aria-label={t.chat.conversations} className={cn("min-h-0 overflow-y-auto md:block md:border-r", children && "hidden")}>
         <ul className="divide-y">
-          {conversations.map(({ id, name, listingTitle, last, unread }) => {
+          {conversations.map(({ id, name, listing, last, unread }) => {
             const active = id === activeId;
             return (
               <li key={id}>
@@ -68,7 +68,7 @@ export async function ChatView({ userId, activeId, children }: Props) {
                         </Badge>
                       )}
                     </span>
-                    <span className="block truncate text-sm">{listingTitle ?? t.chat.listingGone}</span>
+                    <span className="block truncate text-sm">{listing ? localize(listing).title : t.chat.listingGone}</span>
                     {last && (
                       <>
                         <span className={cn("block truncate text-sm", unread > 0 ? "font-medium" : "text-muted-foreground")}>{last.body}</span>
@@ -90,15 +90,15 @@ export async function ChatView({ userId, activeId, children }: Props) {
 type PaneProps = {
   userId: string;
   name: string;
-  listing: Pick<Listing, "id" | "asset_type" | "title" | "price" | "currency"> & { status: string } | null;
+  listing: Pick<Listing, "id" | "asset_type" | "title" | "translations" | "price" | "currency"> & { status: string } | null;
   messages: Message[];
   send: (form: FormData) => Promise<SendResult>;
 };
 
 /** One conversation: who it is with, the messages, and the field to write. */
 export async function ChatPane({ userId, name, listing, messages, send }: PaneProps) {
-  const { locale, t, href, formatListingPrice, formatTime } = await getI18n();
-  const about = listing && `${listing.title}, ${formatListingPrice(listing)}`;
+  const { locale, t, href, localize, formatListingPrice, formatTime } = await getI18n();
+  const about = listing && `${localize(listing).title}, ${formatListingPrice(listing)}`;
   const isPublic = listing?.status === "approved" || listing?.status === "sold";
 
   return (

@@ -192,6 +192,7 @@ export const de: Dictionary = {
     title: "Titel",
     titlePlaceholder: "z. B. Onlineshop für Blumen",
     description: "Beschreibung",
+    allLanguages: "Füllen Sie dies in allen vier Sprachen aus, damit jeder Käufer es versteht.",
     descriptionHint: "Geben Sie an, was der Käufer erhält: Code, Domain, Datenbank, Design.",
     descriptionHints: {
       domain: "Geschichte der Domain, Besucherzahlen und Ablauf der Übertragung.",

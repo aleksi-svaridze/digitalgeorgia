@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { lang } from "next/root-params";
 import type { Currency } from "@/lib/constants";
-import type { Listing } from "@/lib/listings";
+import type { Listing, Translations } from "@/lib/listings";
 import { DEFAULT_LOCALE, isLocale, LOCALES, localePath, type Locale } from "./config";
 import { de } from "./dictionaries/de";
 import { en } from "./dictionaries/en";
@@ -32,6 +32,11 @@ export async function getI18n() {
     locale,
     t,
     formatPrice,
+    /** The listing with its title and description in the page's language. */
+    localize: <T extends { title: string; translations?: Translations }>(listing: T): T => ({
+      ...listing,
+      ...(locale !== "ka" && listing.translations?.[locale]),
+    }),
     /** Hosting is priced per month, services from a starting price, the rest once. */
     formatListingPrice: ({ asset_type, price, currency }: Pick<Listing, "asset_type" | "price" | "currency">) => {
       const amount = formatPrice(price, currency);

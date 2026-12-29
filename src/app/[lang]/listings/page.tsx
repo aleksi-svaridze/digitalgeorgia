@@ -17,10 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Results({ searchParams }: Pick<PageProps<"/[lang]/listings">, "searchParams">) {
-  const { t, href } = await getI18n();
+  const { t, href, localize } = await getI18n();
   const filters = parseFilters(await searchParams);
   const all = await getPublicListings();
-  const listings = filterListings(all, filters, t.labels);
+  const listings = filterListings(all, filters, t.labels).map(localize);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
