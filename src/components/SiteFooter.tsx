@@ -15,7 +15,7 @@ export async function SiteFooter() {
       title: t.footer.sell,
       links: [
         { href: "/dashboard/listings/new", label: t.header.addLong },
-        { href: "/dashboard", label: t.dashboard.myListings },
+        { href: "/dashboard/listings", label: t.dashboard.myListings },
       ],
     },
     {

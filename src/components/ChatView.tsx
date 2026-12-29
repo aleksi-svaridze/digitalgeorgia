@@ -40,7 +40,7 @@ export async function ChatView({ userId, activeId, children }: Props) {
   }
 
   return (
-    <div className="mt-6 grid h-[75vh] min-h-96 grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border md:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="mt-6 grid h-[calc(100dvh-20rem)] min-h-96 lg:h-[75vh] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border md:grid-cols-[300px_minmax(0,1fr)]">
       <nav aria-label={t.chat.conversations} className={cn("min-h-0 overflow-y-auto md:block md:border-r", children && "hidden")}>
         <ul className="divide-y">
           {conversations.map(({ id, name, listing, last, unread }) => {

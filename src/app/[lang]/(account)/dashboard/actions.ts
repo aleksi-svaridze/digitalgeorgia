@@ -32,7 +32,7 @@ export async function saveListing(id: string | undefined, _: ListingState, form:
   if (!data?.length) return { error: "failed" };
 
   updateTag(LISTINGS_TAG);
-  redirect(localePath(locale, "/dashboard"));
+  redirect(localePath(locale, "/dashboard/listings"));
 }
 
 export async function markSold(id: string, _: ListingState, form: FormData): Promise<ListingState> {

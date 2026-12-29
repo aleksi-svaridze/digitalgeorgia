@@ -1,108 +1,90 @@
-import { PencilIcon, PlusIcon, StoreIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ListingMenu } from "@/components/ListingMenu";
-import { ListingRow } from "@/components/ListingRow";
-import { countStatuses, parseStatus, StatusTabs } from "@/components/StatusTabs";
+import { countStatuses } from "@/components/StatusTabs";
 import { buttonVariants } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { getI18n, pageMetadata } from "@/i18n/server";
-import { isOffer } from "@/lib/constants";
+import { getUnreadCount } from "@/lib/chat";
+import { LISTING_STATUSES } from "@/lib/constants";
 import { getMyListings } from "@/lib/my-listings";
+import { getPendingCount } from "@/lib/review";
 
 export async function generateMetadata(): Promise<Metadata> {
   const i18n = await getI18n();
-  return pageMetadata(i18n, "/dashboard", i18n.t.dashboard.title);
+  return pageMetadata(i18n, "/dashboard", i18n.t.account.overview);
 }
 
-type Props = PageProps<"/[lang]/dashboard">;
+type RowProps = { href: string; label: string; note?: string; count?: number };
 
-async function MyListings({ searchParams }: Pick<Props, "searchParams">) {
+function Row({ href, label, note, count }: RowProps) {
+  return (
+    <li>
+      <Link href={href} className="flex min-h-13 items-center gap-3 py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring">
+        <span className="min-w-0 flex-1 wrap-anywhere">
+          {label}
+          {note && <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{note}</span>}
+        </span>
+        {count !== undefined && <span className="font-semibold tabular-nums">{count}</span>}
+        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+async function Overview() {
   const { locale, t, href, localize } = await getI18n();
-  const listings = (await getMyListings(locale)).map(localize);
-  const status = parseStatus((await searchParams).status);
+  const [listings, unread, pending] = await Promise.all([getMyListings(locale), getUnreadCount(), getPendingCount()]);
+  const counts = countStatuses(listings);
 
-  if (listings.length === 0) {
-    return (
-      <Empty className="mt-8 bg-muted py-16">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <StoreIcon />
-          </EmptyMedia>
-          <EmptyTitle className="text-lg">{t.dashboard.emptyTitle}</EmptyTitle>
-          <EmptyDescription>{t.dashboard.emptyText}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Link href={href("/dashboard/listings/new")} className={buttonVariants()}>
-            {t.header.addLong}
-          </Link>
-        </EmptyContent>
-      </Empty>
-    );
-  }
+  const attention: (RowProps & { key: string })[] = [
+    ...(pending > 0 ? [{ key: "pending", href: href("/admin"), label: t.admin.heading, count: pending }] : []),
+    ...(unread > 0 ? [{ key: "unread", href: href("/messages"), label: t.dashboard.unread, count: unread }] : []),
+    ...listings
+      .filter(({ status }) => status === "rejected")
+      .map(localize)
+      .map(({ id, title, rejection_reason }) => ({
+        key: id,
+        href: href(`/dashboard/listings/${id}/edit`),
+        label: `${t.labels.statuses.rejected}: ${title}`,
+        note: `${t.dashboard.reason} ${rejection_reason}`,
+      })),
+  ];
 
-  const shown = listings.filter((listing) => !status || listing.status === status);
   return (
     <>
-      <StatusTabs
-        link={(item) => (item ? `/dashboard?status=${item}` : "/dashboard")}
-        counts={countStatuses(listings)}
-        active={status}
-      />
-      {shown.length === 0 && <p className="py-10 text-muted-foreground">{t.catalogue.none}</p>}
-      <ul className="divide-y">
-        {shown.map((listing) => (
-          <ListingRow
-            key={listing.id}
-            listing={listing}
-            note={
-              listing.rejection_reason && (
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-destructive">
-                  {t.dashboard.reason} {listing.rejection_reason}
-                </p>
-              )
-            }
-          >
-            <div className="flex flex-wrap items-center gap-1">
-              <Link
-                href={href(`/dashboard/listings/${listing.id}/edit`)}
-                aria-label={`${t.dashboard.edit}: ${listing.title}`}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                <PencilIcon />
-                {t.dashboard.edit}
-              </Link>
-              <ListingMenu
-                id={listing.id}
-                title={listing.title}
-                canSell={listing.status === "approved" && !isOffer(listing.asset_type)}
-                locale={locale}
-                t={t.dashboard}
-                failed={t.form.failed}
-              />
-            </div>
-          </ListingRow>
+      <h2 className="mt-6 text-lg font-semibold">{t.dashboard.attention}</h2>
+      {attention.length === 0 && <p className="mt-2 text-muted-foreground">{t.dashboard.allGood}</p>}
+      <ul className="mt-2 divide-y border-y empty:hidden">
+        {attention.map(({ key, ...row }) => (
+          <Row key={key} {...row} />
         ))}
       </ul>
+
+      <h2 className="mt-10 text-lg font-semibold">{t.dashboard.myListings}</h2>
+      {listings.length === 0 ? (
+        <>
+          <p className="mt-2 text-muted-foreground">{t.dashboard.emptyText}</p>
+          <Link href={href("/dashboard/listings/new")} className={buttonVariants({ className: "mt-4" })}>{t.header.addLong}</Link>
+        </>
+      ) : (
+        <ul className="mt-2 divide-y border-y">
+          {LISTING_STATUSES.map((status) => (
+            <Row key={status} href={href(`/dashboard/listings?status=${status}`)} label={t.labels.statuses[status]} count={counts[status]} />
+          ))}
+        </ul>
+      )}
     </>
   );
 }
 
-export default async function DashboardPage({ searchParams }: Props) {
-  const { t, href } = await getI18n();
-
+export default async function DashboardPage() {
+  const { t } = await getI18n();
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">{t.dashboard.myListings}</h1>
-        <Link href={href("/dashboard/listings/new")} className={buttonVariants()}>
-          <PlusIcon />
-          {t.dashboard.add}
-        </Link>
-      </div>
-      <Suspense fallback={<p className="mt-8 min-h-screen text-muted-foreground">{t.catalogue.loading}</p>}>
-        <MyListings searchParams={searchParams} />
+      <h1 className="text-2xl font-bold">{t.account.overview}</h1>
+      <Suspense fallback={<p className="mt-6 min-h-screen text-muted-foreground">{t.catalogue.loading}</p>}>
+        <Overview />
       </Suspense>
     </>
   );

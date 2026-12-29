@@ -40,6 +40,9 @@ export const en: Dictionary = {
   },
   account: {
     menu: "Profile menu",
+    sections: "Account sections",
+    overview: "Overview",
+    chat: "Chat",
     listings: "Listings",
     messages: "Messages",
     unread: "unread",
@@ -154,9 +157,10 @@ export const en: Dictionary = {
     toLogin: "Log in",
   },
   dashboard: {
-    title: "Dashboard",
     myListings: "My listings",
-    add: "Add",
+    attention: "Needs your attention",
+    allGood: "All good, nothing needs your attention.",
+    unread: "Unread conversations",
     edit: "Edit",
     reason: "Reason:",
     sold: "Mark as sold",

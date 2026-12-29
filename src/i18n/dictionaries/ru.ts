@@ -40,6 +40,9 @@ export const ru: Dictionary = {
   },
   account: {
     menu: "Меню профиля",
+    sections: "Разделы кабинета",
+    overview: "Обзор",
+    chat: "Чат",
     listings: "Объявления",
     messages: "Сообщения",
     unread: "непрочитанные",
@@ -154,9 +157,10 @@ export const ru: Dictionary = {
     toLogin: "Войдите",
   },
   dashboard: {
-    title: "Кабинет",
     myListings: "Мои объявления",
-    add: "Добавить",
+    attention: "Требует внимания",
+    allGood: "Всё в порядке, срочных дел нет.",
+    unread: "Непрочитанные переписки",
     edit: "Изменить",
     reason: "Причина:",
     sold: "Отметить как проданное",

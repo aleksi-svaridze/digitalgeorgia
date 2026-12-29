@@ -40,6 +40,9 @@ export const de: Dictionary = {
   },
   account: {
     menu: "Profilmenü",
+    sections: "Kontobereiche",
+    overview: "Übersicht",
+    chat: "Chat",
     listings: "Anzeigen",
     messages: "Nachrichten",
     unread: "ungelesen",
@@ -154,9 +157,10 @@ export const de: Dictionary = {
     toLogin: "Anmelden",
   },
   dashboard: {
-    title: "Mein Bereich",
     myListings: "Meine Anzeigen",
-    add: "Hinzufügen",
+    attention: "Zu erledigen",
+    allGood: "Alles in Ordnung, es gibt nichts zu erledigen.",
+    unread: "Ungelesene Unterhaltungen",
     edit: "Bearbeiten",
     reason: "Grund:",
     sold: "Als verkauft markieren",

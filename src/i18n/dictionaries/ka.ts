@@ -47,6 +47,9 @@ export const ka = {
   },
   account: {
     menu: "პროფილის მენიუ",
+    sections: "კაბინეტის ნაწილები",
+    overview: "მიმოხილვა",
+    chat: "ჩატი",
     listings: "განცხადებები",
     messages: "შეტყობინებები",
     unread: "წაუკითხავი",
@@ -161,9 +164,10 @@ export const ka = {
     toLogin: "შედით",
   },
   dashboard: {
-    title: "კაბინეტი",
     myListings: "ჩემი განცხადებები",
-    add: "დამატება",
+    attention: "საჭიროებს ყურადღებას",
+    allGood: "ყველაფერი რიგზეა, სასწრაფო არაფერია.",
+    unread: "წაუკითხავი მიმოწერები",
     edit: "რედაქტირება",
     reason: "მიზეზი:",
     sold: "გაყიდულია",

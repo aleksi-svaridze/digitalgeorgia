@@ -22,7 +22,7 @@ async function NewConversation({ params }: PageProps<"/[lang]/messages/new/[id]"
   if (!listing) notFound();
 
   const { conversationId, own } = await getListingContact(userId, id);
-  if (own) redirect(href("/dashboard"));
+  if (own) redirect(href("/dashboard/listings"));
   if (conversationId) redirect(href(`/messages/${conversationId}`));
   if (listing.status !== "approved") notFound();
 

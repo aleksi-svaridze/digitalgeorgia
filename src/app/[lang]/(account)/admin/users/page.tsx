@@ -24,8 +24,8 @@ async function Users() {
           <thead className="border-b text-muted-foreground">
             <tr>
               <th scope="col" className="py-3 pr-4 font-medium">{t.auth.name}</th>
-              <th scope="col" className="py-3 pr-4 font-medium">{t.admin.registered}</th>
-              <th scope="col" className="py-3 text-right font-medium">{t.admin.listings}</th>
+              <th scope="col" className="py-3 pr-4 font-medium max-sm:hidden">{t.admin.registered}</th>
+              <th scope="col" className="py-3 text-right font-medium max-sm:hidden">{t.admin.listings}</th>
               <th scope="col" className="py-3 pl-4"><span className="sr-only">{t.admin.block}</span></th>
             </tr>
           </thead>
@@ -35,9 +35,11 @@ async function Users() {
                 <td className="py-3 pr-4 font-medium wrap-anywhere">
                   {name}
                   {blocked.has(id) && <Badge variant="destructive" className="ml-2">{t.admin.blocked}</Badge>}
+                  <span className="block font-normal text-muted-foreground sm:hidden">{formatDate(created_at)}</span>
+                  <span className="block font-normal text-muted-foreground sm:hidden">{t.admin.listings}: {formatNumber(listings[0]?.count ?? 0)}</span>
                 </td>
-                <td className="py-3 pr-4">{formatDate(created_at)}</td>
-                <td className="py-3 text-right tabular-nums">{formatNumber(listings[0]?.count ?? 0)}</td>
+                <td className="py-3 pr-4 max-sm:hidden">{formatDate(created_at)}</td>
+                <td className="py-3 text-right tabular-nums max-sm:hidden">{formatNumber(listings[0]?.count ?? 0)}</td>
                 <td className="py-2 pl-4 text-right">
                   {id !== adminId && <BlockButton id={id} name={name} blocked={blocked.has(id)} t={t.admin} failed={t.form.failed} />}
                 </td>

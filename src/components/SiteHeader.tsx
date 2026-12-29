@@ -64,7 +64,15 @@ export function SiteHeader({ locale, t, menu, sections, account, unread }: Props
                 <Link href={href("/login")} className={cn(buttonVariants({ variant: "outline" }), "ml-1 hidden sm:inline-flex")}>{t.login}</Link>
               </>
             }
-            render={(user) => <AccountMenu locale={locale} {...user} unread={unread} t={menu} />}
+            render={(user) => (
+              <>
+                <Link href={href("/dashboard/listings/new")} aria-label={t.addLong} className={cn(buttonVariants(), "ml-1 max-[359px]:hidden max-sm:px-3 lg:max-xl:px-3")}>
+                  <PlusIcon />
+                  <span className="max-sm:hidden lg:max-xl:hidden">{t.add}</span>
+                </Link>
+                <AccountMenu locale={locale} {...user} unread={unread} t={menu} />
+              </>
+            )}
           />
         </Suspense>
 
@@ -119,7 +127,7 @@ export function SiteHeader({ locale, t, menu, sections, account, unread }: Props
 
 type AccountButtonProps = { account: Promise<Account | null>; guest: React.ReactNode; render?: (account: Account) => React.ReactNode };
 
-/** Add a listing and log in for visitors, the profile menu for signed-in users: their own list has an add button. Streams in, since it depends on the session. */
+/** Add a listing and log in for visitors, add a listing and the profile menu for signed-in users. Streams in, since it depends on the session. */
 function AccountButton({ account, guest, render }: AccountButtonProps) {
   const user = use(account);
   return user ? render?.(user) : guest;

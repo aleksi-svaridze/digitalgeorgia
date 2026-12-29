@@ -1,6 +1,6 @@
 "use client";
 
-import { ListIcon, LogOutIcon, MessageCircleIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react";
+import { HouseIcon, ListIcon, LogOutIcon, MessageCircleIcon, SettingsIcon, ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { startTransition, Suspense } from "react";
 import { signOut } from "@/app/[lang]/auth/actions";
@@ -22,7 +22,8 @@ type Props = { locale: Locale; name: string; admin: boolean; unread: Promise<num
 /** The signed-in user's button in the header with everything personal behind it. */
 export function AccountMenu({ locale, name, admin, unread, t }: Props) {
   const links = [
-    { path: "/dashboard", label: t.listings, icon: ListIcon },
+    { path: "/dashboard", label: t.overview, icon: HouseIcon },
+    { path: "/dashboard/listings", label: t.listings, icon: ListIcon },
     { path: "/messages", label: t.messages, icon: MessageCircleIcon, badge: true },
     { path: "/dashboard/settings", label: t.settings, icon: SettingsIcon },
     ...(admin ? [{ path: "/admin", label: t.adminPanel, icon: ShieldCheckIcon }] : []),

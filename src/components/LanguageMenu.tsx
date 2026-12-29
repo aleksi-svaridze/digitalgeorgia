@@ -25,7 +25,8 @@ export function LanguageMenu({ locale, label }: { locale: Locale; label: string 
       <DropdownMenuTrigger
         render={<Button variant="ghost" className="px-2.5 uppercase" aria-label={`${label}: ${LOCALE_NAMES[locale]}`} />}
       >
-        <GlobeIcon />
+        {/* The narrowest phones need its space for the buttons beside it. */}
+        <GlobeIcon className="max-[400px]:hidden" />
         {locale}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
