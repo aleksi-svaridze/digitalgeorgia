@@ -131,6 +131,7 @@ export const de: Dictionary = {
       invalid: "E-Mail oder Passwort ist falsch.",
       unconfirmed: "Bestätigen Sie zuerst Ihre E-Mail: Der Link steht in unserer Nachricht.",
       weak: "Dieses Passwort ist zu schwach. Verwenden Sie mindestens 8 Zeichen.",
+      leaked: "Dieses Passwort ist nicht sicher. Wählen Sie ein anderes.",
       email: "Diese E-Mail-Adresse wird nicht akzeptiert.",
       rate: "Zu viele Versuche. Versuchen Sie es gleich noch einmal.",
       blocked: "Zu viele Versuche. Versuchen Sie es in 15 Minuten erneut.",

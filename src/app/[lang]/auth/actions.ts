@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { localePath } from "@/i18n/config";
 import { RESET_PATH, safeNext } from "@/lib/auth";
 import { field, localeOf } from "@/lib/form";
+import { isLeaked } from "@/lib/leaked-password";
 import { isRateLimited } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthError = "invalid" | "unconfirmed" | "weak" | "email" | "rate" | "blocked" | "failed" | "same" | "expired";
+export type AuthError = "invalid" | "unconfirmed" | "weak" | "leaked" | "email" | "rate" | "blocked" | "failed" | "same" | "expired";
 export type AuthState = { error?: AuthError; sent?: boolean; name?: string; email?: string };
 
 const MIN_PASSWORD = 8;
@@ -64,6 +65,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 
   if (name.length < 1 || name.length > 80) return { ...kept, error: "failed" };
   if (password.length < MIN_PASSWORD) return { ...kept, error: "weak" };
+  if (await isLeaked(password)) return { ...kept, error: "leaked" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
@@ -111,6 +113,7 @@ export async function updatePassword(_: AuthState, form: FormData): Promise<Auth
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { error: "expired" };
+  if (await isLeaked(password)) return { error: "leaked" };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: errorOf(error.code) };
 
