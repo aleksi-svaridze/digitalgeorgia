@@ -201,11 +201,13 @@ type Props = {
   label: string;
   /** How wide the image is shown, so that browsers load a fitting size. */
   sizes?: string;
+  /** For images visible as soon as the page opens; the rest load when scrolled to. */
+  eager?: boolean;
   className?: string;
 };
 
 /** The listing's first image, or a drawing of its type or category. */
-export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw", className }: Props) {
+export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw", eager, className }: Props) {
   const colors = paletteOf(listing.id);
   const category = listing.category === "other" ? "service" : listing.category;
   const website = listing.asset_type === "website" && category ? websites[category] : undefined;
@@ -216,7 +218,7 @@ export function ListingPreview({ listing, label, sizes = "(min-width: 1024px) 37
   if (cover) {
     return (
       <div className={cn("relative aspect-8/5 w-full overflow-hidden bg-muted", className)}>
-        <Image src={cover} alt={`${name}, ${label}`} fill sizes={sizes} className="object-cover object-left-top" />
+        <Image src={cover} alt={`${name}, ${label}`} fill sizes={sizes} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} className="object-cover object-left-top" />
       </div>
     );
   }

@@ -88,7 +88,7 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/listing
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="lg:col-start-1">
-          <ListingPreview listing={listing} label={t.labels.preview} sizes="(min-width: 1024px) 740px, 100vw" className="rounded-xl" />
+          <ListingPreview listing={listing} label={t.labels.preview} sizes="(min-width: 1024px) 740px, 100vw" eager className="rounded-xl" />
           <ListingImages listing={listing} label={t.form.image} skipFirst className="mt-3" />
           <h1 className="mt-8 text-2xl leading-tight font-bold text-balance wrap-anywhere sm:text-3xl">{listing.title}</h1>
         </div>

@@ -121,7 +121,7 @@ export default async function HomePage() {
                   index === 0 && "col-span-2",
                 )}
               >
-                <ListingPreview listing={listing} label={t.labels.preview} className={index === 0 ? "aspect-2/1" : undefined} />
+                <ListingPreview listing={listing} label={t.labels.preview} eager className={index === 0 ? "aspect-2/1" : undefined} />
               </Link>
             ))}
           </div>
